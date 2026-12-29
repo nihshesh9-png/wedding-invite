@@ -73,7 +73,18 @@
   <section id="rsvp" class="section alt">
     <h2>RSVP</h2>
     <p id="deadline" class="muted"></p>
-    <a class="btn big" id="rsvpBtn" target="_blank" rel="noopener">Will you join us?</a>
+    <form class="rsvp-form" id="rsvpForm">
+      <div class="ribbon script">Dear guest</div>
+      <label for="guestName">Your name</label>
+      <input id="guestName" type="text" placeholder="e.g. Dixit family" autocomplete="name">
+      <div class="choices">
+        <label class="choice"><input type="radio" name="attend" value="Joyfully attending" checked><span>Joyfully attending</span></label>
+        <label class="choice"><input type="radio" name="attend" value="Regretfully declining"><span>Regretfully declining</span></label>
+      </div>
+      <label for="guestCount">Number of guests</label>
+      <input id="guestCount" type="number" min="1" max="20" value="1" inputmode="numeric">
+      <button class="btn big" id="rsvpBtn" type="submit">Send my reply</button>
+    </form>
   </section>
 
   <footer>

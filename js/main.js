@@ -40,13 +40,24 @@
   $("mapBtn").href = C.venue.mapsLink;
 
   // RSVP
-  const r = C.rsvp || {}; let href = "";
-  const msg = encodeURIComponent(`Hi! This is ____ replying to the invitation of ${names}. I will / will not be able to attend. Guests: __`);
-  if (r.formLink) href = r.formLink;
-  else if (r.whatsapp) href = `https://wa.me/${r.whatsapp}?text=${msg}`;
-  else if (r.email) href = `mailto:${r.email}?subject=RSVP — ${names}&body=${msg}`;
-  if (href) $("rsvpBtn").href = href; else $("rsvp").remove();
-  $("deadline").textContent = r.deadlineText || "";
+  const r = C.rsvp || {};
+  const hasRsvp = r.formLink || r.whatsapp || r.email;
+  if (!hasRsvp) $("rsvp").remove();
+  else {
+    $("deadline").textContent = r.deadlineText || "";
+    $("rsvpForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (r.formLink) { window.open(r.formLink, "_blank", "noopener"); return; }
+      const name = $("guestName").value.trim() || "____";
+      const attend = document.querySelector('input[name="attend"]:checked').value;
+      const n = $("guestCount").value || "1";
+      const text = `Dear ${C.partner1} & ${C.partner2}, this is ${name}. ${attend}. Guests: ${n}.`;
+      const href = r.whatsapp
+        ? `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(text)}`
+        : `mailto:${r.email}?subject=${encodeURIComponent("RSVP — " + names)}&body=${encodeURIComponent(text)}`;
+      window.open(href, "_blank", "noopener");
+    });
+  }
 
   // venue card + add to calendar
   $("venueCard").href = C.venue.mapsLink; $("venueSmall").textContent = `${C.venue.name} · ${C.venue.address}`;
