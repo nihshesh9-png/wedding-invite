@@ -1,64 +1,77 @@
 // ============================================================
 //  EDIT THIS FILE ONLY — everything on the invitation comes from here.
-//  Put your photos in assets/photos/ and reference them below.
 // ============================================================
 window.WEDDING = {
   partner1: "Nihshesh",
   partner2: "Khyati",
-  surname1: "Dixit", surname2: "Vats",
+  monogram: "N & K",
   tagline: "are getting married",
 
-  // ISO date-time, local time of the venue
-  date: "2027-01-26T17:00:00",
+  // Shown on the cover and above the names. Set to "" to hide.
+  coverLine: "॥ शुभ विवाह ॥",
+  blessing: "॥ श्री गणेशाय नमः ॥",
+  // Personal greeting: add #name to the link you send, e.g. ...#sharma-family shows "Dear Sharma Family"
+  introHint: "Pull the ribbon to open",
+
+  // Main day (venue local time, with India's offset)
+  date: "2027-01-26T17:00:00+05:30",
   dateText: "Tuesday, 26 January 2027",
+  city: "Baghpat",
 
-  // ---- Opening animation -----------------------------------
-  // Option A: a video made with Gemini/Veo etc. (put file in assets/intro/)
-  //   introVideo: "assets/intro/intro.mp4",
-  // Option B: leave empty to use the built-in animated envelope.
-  introVideo: "", // e.g. "assets/intro/intro.mp4"
-  introHint: "Tap to open your invitation",
+  // Background music (file in assets/); starts softly after the guest taps to open, loops
+  music: "assets/background-music.mp3",
+  tune: true, // original tune, used only when music is ""
+  song: null,
 
-  // Optional background music (put file in assets/), or "" for none
-  music: "",
+  heroPhoto: "assets/img/hero.jpg",
 
-  heroPhoto: "assets/photos/hero.jpg", // falls back to a gradient if missing
-
-  // ---- Our story -------------------------------------------
-  story: [
-    { when: "The Beginning", title: "Two strangers",    text: "Somewhere between a hello and a very long conversation, we forgot how to say goodbye.", photo: "assets/photos/story1.jpg" },
-    { when: "The Friendship", title: "Our favourite person", text: "Turns out the best love stories start with someone who laughs at your worst jokes.", photo: "assets/photos/story2.jpg" },
-    { when: "The Moment",  title: "She said yes",       text: "One question, one nervous smile, and a yes that changed everything.", photo: "assets/photos/story3.jpg" },
-    { when: "Forever",     title: "And now, the wedding", text: "Come celebrate with us — the story is better with you in it.", photo: "" }
+  // ---- Invitation letter -----------------------------------
+  letterGreeting: "Dear family and friends,",
+  letter: "With the blessings of our families, we would love for you to be with us as we tie the knot and begin our forever, together.",
+  families: [
+    { partner: "Nihshesh", label: "Groom's family", names: ["Awadhesh & Gaytri Dixit", "Naresh & Saroj Dixit", "Rishi Dixit"] },
+    { partner: "Khyati", label: "Bride's family", names: ["Ravikant & Anju Sharma", "Ujjwal Vats", "Sonia Sharma", "Siddhi"] }
   ],
 
-  // ---- Gallery ---------------------------------------------
+  // ---- Little moments ----------------------------------------
   gallery: [
-    "assets/photos/g1.jpg", "assets/photos/g2.jpg", "assets/photos/g3.jpg",
-    "assets/photos/g4.jpg", "assets/photos/g5.jpg", "assets/photos/g6.jpg"
+    { src: "assets/img/g1.jpg", caption: "January 2026" },
+    { src: "assets/img/g2.jpg", caption: "July 2026" },
+    { src: "assets/img/g3.jpg", caption: "December 2026" },
+    { src: "assets/img/g4.jpg", caption: "September 2026" }
   ],
 
   // ---- Events ----------------------------------------------
+  // place: "" or placeholder:true shows "Venue to be confirmed"
   events: [
-    { name: "Mehendi",   time: "24 Jan · 4:00 PM", place: "Family Home" },
-    { name: "Ceremony",  time: "26 Jan · 5:00 PM", place: "The Grand Venue" },
-    { name: "Reception", time: "26 Jan · 8:00 PM", place: "The Grand Venue" }
+    { name: "Mehendi", start: "2027-01-24T16:00:00+05:30", hours: 3, when: "Sunday, 24 January · 4:00 PM",
+      place: "Venue to be confirmed", placeholder: true, mapsLink: "",
+      blurb: "Henna, songs and an afternoon full of colour", color: "#3e8e6e", icon: "assets/img/medallion-0.webp", dress: "" },
+    { name: "Shubh Vivah", start: "2027-01-26T17:00:00+05:30", hours: 3, when: "Tuesday, 26 January · 5:00 PM",
+      place: "Dreamland Banquet, Baghpat", venue: true,
+      blurb: "The pheras, the vows and the blessings of everyone we love", color: "#a0257a", icon: "assets/img/medallion-1.webp", dress: "" },
+    { name: "Reception", start: "2027-01-26T20:00:00+05:30", hours: 3, when: "Tuesday, 26 January · 8:00 PM",
+      place: "Dreamland Banquet, Baghpat", venue: true,
+      blurb: "Dinner, music and dancing into the night", color: "#b8841f", icon: "assets/img/medallion-2.webp", dress: "" }
+    // dress: optional colour theme, e.g. "Shades of green"
   ],
 
   venue: {
-    name: "The Grand Venue",
-    address: "123 Example Road, City, Country",
-    mapsLink: "https://maps.google.com/?q=Your+Venue" // paste your Google Maps share link
+    name: "Dreamland Banquet",
+    address: "Delhi–Baghpat Road, beside NBCC Town, opposite Pillar No. 169, Khekra, Baghpat, Uttar Pradesh 250101",
+    mapsLink: "https://www.google.com/maps/search/?api=1&query=Dreamland+Banquet+Khekra+Baghpat&query_place_id=ChIJuyoNDmJVDDkRFb5th_iGTmE",
+    qr: "assets/venue-qr.svg" // scans to the same map link
   },
 
   // ---- RSVP ------------------------------------------------
-  // Pick one: whatsapp (number with country code, digits only), email, or formLink (Google Form)
   rsvp: {
-    whatsapp: "910000000000",
-    email: "",
-    formLink: "",
-    deadlineText: "Please reply by 10 January 2027"
+    whatsapp: "917355278231",
+    deadlineText: "Kindly reply by 10 January 2027"
   },
+  contacts: [
+    { name: "RSVP", phone: "+91 73552 78231" },
+    { name: "RSVP", phone: "+91 84294 57587" }
+  ],
 
-  footerNote: "With love, and hoping to celebrate with you."
+  footerNote: "We can't wait to celebrate with you."
 };

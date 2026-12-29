@@ -2,100 +2,148 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nihshesh &amp; Khyati — Wedding Invitation</title>
+<meta name="claude:search" content="A wedding invitation website that opens with a ribbon and bow you tap to untie, then curtains part to show the couple. It scrolls through an invitation letter, a save-the-date calendar, hanging medallion cards for each celebration, a photo gallery, a venue map and an RSVP card that prepares a WhatsApp reply. Soft lilac, pink and gold with flowers and falling petals. Also called a digital wedding card or e-invite.">
 <meta name="description" content="You are invited to our wedding.">
 <meta property="og:title" content="Nihshesh &amp; Khyati — You're invited">
-<meta property="og:description" content="Open the invitation to see our story, photos and details.">
+<meta property="og:description" content="Open the invitation to see the celebrations, photos and details.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="locked">
 
-<!-- Opening animation -->
-<div id="intro" role="button" tabindex="0" aria-label="Open invitation">
-  <video id="introVideo" playsinline muted preload="auto" hidden></video>
-  <div id="envelope" class="envelope">
-    <div class="env-back"></div>
-    <div class="env-card"><span class="script" id="envNames"></span></div>
-    <div class="env-front"></div>
-    <div class="env-flap"></div>
-    <div class="seal">&hearts;</div>
+<!-- Cover: tap to untie the ribbon -->
+<div id="cover" role="button" tabindex="0" aria-label="Open invitation">
+  <div class="cover-in">
+    <img class="fl fl-tl" src="assets/img/flowers-top.webp" alt="">
+    <img class="fl fl-tr" src="assets/img/flowers-top.webp" alt="">
+    <img class="fl fl-bl" src="assets/img/flowers-bottom.webp" alt="">
+    <img class="fl fl-br" src="assets/img/flowers-bottom.webp" alt="">
+    <div class="cover-text">
+      <p class="greet" id="greet" hidden></p>
+      <p class="deva" id="coverLine"></p>
+      <h1 class="names"><span id="c1"></span><i>&amp;</i><span id="c2"></span></h1>
+      <p class="tag" id="cTag"></p>
+      <p class="when" id="cWhen"></p>
+      <span class="orn" aria-hidden="true"></span>
+    </div>
+    <div class="ribbon" id="ribbon" aria-hidden="true"><div class="bowwrap" id="bowwrap"><div class="bow"><img class="bw bw-tail-l" src="assets/img/bow-tail-l.webp" alt="" draggable="false"><img class="bw bw-tail-r" src="assets/img/bow-tail-r.webp" alt="" draggable="false"><img class="bw bw-loop-l" src="assets/img/bow-loop-l.webp" alt="" draggable="false"><img class="bw bw-loop-r" src="assets/img/bow-loop-r.webp" alt="" draggable="false"><img class="bw bw-knot" src="assets/img/bow-knot.webp" alt="" draggable="false"><img class="bw bw-charm" src="assets/img/bow-charm.webp" alt="" draggable="false"></div></div></div>
+    <svg class="ribbon-svg" id="ribbonSvg" aria-hidden="true"></svg>
+    <p class="hint" id="hint"></p>
   </div>
-  <p id="introHint" class="intro-hint"></p>
 </div>
+<div id="curtains" aria-hidden="true"><span class="cur cur-l"></span><span class="cur cur-r"></span></div>
 
-<audio id="bgm" loop></audio>
-<button id="musicBtn" class="music-btn" hidden aria-label="Toggle music">♪</button>
+<audio id="bgm" loop preload="auto"></audio>
+<button id="musicBtn" class="music-btn" type="button" hidden aria-label="Turn music off">♪</button>
 
 <main id="invite" aria-hidden="true">
   <section class="hero" id="hero">
-    <div class="hero-bg" id="heroBg"></div>
-    <div class="hero-inner">
-      <p class="eyebrow">Together with their families</p>
-      <h1 class="script"><span id="p1"></span><i>&amp;</i><span id="p2"></span></h1>
-      <p class="tagline" id="tagline"></p>
-      <div class="scratch" id="scratch">
-        <span class="scratch-label">Scratch to reveal the date</span>
-        <p class="date" id="dateText"></p>
-        <canvas id="scratchCanvas"></canvas>
+    <img class="fl fl-tl" src="assets/img/flowers-top.webp" alt="">
+    <img class="fl fl-tr" src="assets/img/flowers-top.webp" alt="">
+    <div class="petals" id="petals" aria-hidden="true"></div>
+    <p class="deva rv" id="blessing"></p>
+    <p class="guest rv" id="guest" hidden></p>
+    <h1 class="names rv"><span id="p1"></span><i>&amp;</i><span id="p2"></span></h1>
+    <p class="tag rv">request the pleasure of your company</p>
+    <p class="when rv" id="hWhen"></p>
+    <figure class="arch hero-ph rv"><img id="heroImg" alt="Nihshesh and Khyati"></figure>
+    <div class="countdown rv" id="countdown" aria-live="off"></div>
+  </section>
+
+  <section class="sec" id="letter">
+    <h2 class="rv">Our <em>invitation</em></h2>
+    <div class="gate rv" id="gate">
+      <div class="letter">
+        <p class="dear" id="dear"></p>
+        <p class="body" id="letterBody"></p>
+        <span class="orn" aria-hidden="true"></span>
+        <div class="fams" id="fams"></div>
+        <p class="wl">with love</p>
       </div>
-      <div class="countdown" id="countdown" aria-live="off"></div>
-    </div>
-    <a class="scroll" href="#story" aria-label="Scroll">↓</a>
-  </section>
-
-  <section id="story" class="section">
-    <h2>Our Story</h2>
-    <div class="timeline" id="timeline"></div>
-  </section>
-
-  <section id="gallery" class="section alt">
-    <h2>Moments</h2>
-    <div class="grid" id="grid"></div>
-  </section>
-
-  <section id="events" class="section">
-    <h2>The Celebration</h2>
-    <div class="cards" id="cards"></div>
-    <div class="plan">
-      <a class="plan-card" id="calBtn" href="#"><b>Save the date</b><small>Add to calendar</small></a>
-      <a class="plan-card" id="venueCard" target="_blank" rel="noopener"><b>Venue &amp; directions</b><small id="venueSmall"></small></a>
-    </div>
-    <div class="venue">
-      <h3 id="venueName"></h3>
-      <p id="venueAddr"></p>
-      <a class="btn" id="mapBtn" target="_blank" rel="noopener">Open in Maps</a>
+      <div class="door door-l" aria-hidden="true"></div>
+      <div class="door door-r" aria-hidden="true"></div>
+      <button class="seal" id="seal" type="button" aria-label="Open the invitation"><span id="sealMono"></span></button>
+      <p class="gate-hint" id="gateHint">Tap the seal to open</p>
     </div>
   </section>
 
-  <section id="rsvp" class="section alt">
-    <h2>RSVP</h2>
-    <p id="deadline" class="muted"></p>
-    <form class="rsvp-form" id="rsvpForm">
-      <div class="ribbon script">Dear guest</div>
-      <label for="guestName">Your name</label>
-      <input id="guestName" type="text" placeholder="e.g. Dixit family" autocomplete="name">
-      <div class="choices">
-        <label class="choice"><input type="radio" name="attend" value="Joyfully attending" checked><span>Joyfully attending</span></label>
-        <label class="choice"><input type="radio" name="attend" value="Regretfully declining"><span>Regretfully declining</span></label>
+  <section class="sec" id="save">
+    <img class="fl fl-tr small" src="assets/img/flowers-top.webp" alt="">
+    <h2 class="rv">Save the <em>date</em></h2>
+    <div class="cal rv">
+      <div class="mono" id="mono"></div>
+      <p class="month"><em id="calMonth"></em> <span id="calYear"></span></p>
+      <div class="grid" id="calGrid"></div>
+      <p class="cal-tip">Tap a date</p>
+      <p class="cal-key"><span class="k-heart">♥</span> Wedding <span class="k-ring"></span> Mehendi</p>
+    </div>
+    <p class="big-date rv" id="bigDate"></p>
+    <a class="btn rv" id="calBtn" target="_blank" rel="noopener">Add to Google Calendar</a>
+  </section>
+
+  <section class="sec" id="events">
+    <h2 class="rv">The <em>celebrations</em></h2>
+    <div id="evList"></div>
+  </section>
+
+  <section class="sec" id="gallery" hidden>
+    <h2 class="rv">Little <em>moments</em></h2>
+    <div class="moments" id="moments"></div>
+    <p class="cap rv">Tap a photo to unveil it, tap again to see it bigger</p>
+  </section>
+
+  <section class="sec" id="venue">
+    <img class="fl fl-bl small" src="assets/img/flowers-bottom.webp" alt="">
+    <img class="fl fl-br small" src="assets/img/flowers-bottom.webp" alt="">
+    <h2 class="rv">Meet us in <em id="cityName"></em></h2>
+    <div class="map rv"><img src="assets/img/map.webp" alt=""><img class="pin" src="assets/img/pin.webp" alt=""></div>
+    <h3 class="vname rv" id="venueName"></h3>
+    <p class="addr rv" id="venueAddr"></p>
+    <a class="btn rv" id="mapBtn" target="_blank" rel="noopener">Open in Maps</a>
+    <figure class="qr rv" id="qrBox" hidden><img id="qrImg" alt="QR code for the venue location" width="150" height="150"><figcaption>Scan for directions</figcaption></figure>
+  </section>
+
+  <section class="reply" id="rsvp">
+    <div class="band">
+      <h2 class="rv">Your <em>reply</em></h2>
+      <p class="rv" id="deadline"></p>
+    </div>
+    <div class="rcard rv">
+      <div class="banner" aria-hidden="true"><span id="dearText">Dear guest</span></div>
+      <label>Your name<input id="rName" autocomplete="name" placeholder="e.g. Dixit family"></label>
+      <div class="choice" role="radiogroup" aria-label="Will you attend?">
+        <label><input type="radio" name="rGo" id="rYes" value="yes" checked><span>Joyfully attending</span></label>
+        <label><input type="radio" name="rGo" id="rNo" value="no"><span>Sending blessings from afar</span></label>
       </div>
-      <label for="guestCount">Number of guests</label>
-      <input id="guestCount" type="number" min="1" max="20" value="1" inputmode="numeric">
-      <button class="btn big" id="rsvpBtn" type="submit">Send my reply</button>
-    </form>
+      <label id="rCountWrap">How many of you?<input id="rCount" type="number" min="1" max="20" value="2" inputmode="numeric"></label>
+      <label>A note for the couple (optional)<textarea id="rNote" rows="2"></textarea></label>
+      <div class="preview"><b>Your reply</b><p id="preview"></p></div>
+      <a class="btn solid" id="rSend" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <p class="small">This opens WhatsApp with your reply ready to send.</p>
+      <div class="contacts" id="contacts"></div>
+    </div>
   </section>
 
   <footer>
-    <p class="script" id="footNames"></p>
-    <p class="muted" id="footNote"></p>
+    <img class="fl fl-bl" src="assets/img/flowers-bottom.webp" alt="">
+    <img class="fl fl-br" src="assets/img/flowers-bottom.webp" alt="">
+    <p class="small-i" id="footNote"></p>
+    <p class="wl">With love,</p>
+    <p class="names"><span id="f1"></span><i>&amp;</i><span id="f2"></span></p>
   </footer>
 </main>
 
-<div id="lightbox" hidden><img alt=""></div>
+<div id="lightbox" hidden>
+  <button class="lb-x" type="button" aria-label="Close">×</button>
+  <img alt="">
+  <div class="lb-nav"><button class="lb-btn" id="lbPrev" type="button" aria-label="Previous photo">‹</button><span id="lbCount"></span><button class="lb-btn" id="lbNext" type="button" aria-label="Next photo">›</button></div>
+</div>
 
 <script src="js/config.js"></script>
+<script src="js/tune.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

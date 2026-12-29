@@ -1,150 +1,440 @@
 (() => {
   const C = window.WEDDING, $ = id => document.getElementById(id);
   const names = `${C.partner1} & ${C.partner2}`;
-  const full = `${C.partner1} ${C.surname1 || ""} & ${C.partner2} ${C.surname2 || ""}`.replace(/\s+/g, " ");
   document.title = `${names} — Wedding Invitation`;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---- fill content ----
-  $("envNames").innerHTML = `${C.partner1}<br>&amp;<br>${C.partner2}`;
-  $("introHint").textContent = C.introHint || "Tap to open";
-  $("p1").textContent = C.partner1; $("p2").textContent = C.partner2;
-  $("tagline").textContent = C.tagline; $("dateText").textContent = C.dateText;
-  $("footNames").textContent = names; $("footNote").textContent = C.footerNote || "";
-  if (C.heroPhoto) {
-    const img = new Image();
-    img.onload = () => $("heroBg").style.backgroundImage = `url(${C.heroPhoto})`;
-    img.src = C.heroPhoto;
+  // ---- text ----
+  for (const [a, b] of [["c1", "c2"], ["p1", "p2"], ["f1", "f2"]]) { $(a).textContent = C.partner1; $(b).textContent = C.partner2; }
+  const whenLine = `${C.dateText.replace(/^\w+,\s*/, "")} · ${C.city || ""}`.replace(/ · $/, "");
+  $("cWhen").textContent = whenLine; $("hWhen").textContent = whenLine;
+  $("cTag").textContent = C.tagline || "";
+  $("hint").textContent = C.introHint || "Tap to open";
+  if (C.coverLine) $("coverLine").textContent = C.coverLine; else $("coverLine").remove();
+  if (C.blessing) $("blessing").textContent = C.blessing; else $("blessing").remove();
+  $("footNote").textContent = C.footerNote || "";
+
+  // personal greeting: add #sharma-family to the link → "Dear Sharma Family"
+  const tag = decodeURIComponent(location.hash.slice(1)).replace(/[^A-Za-z0-9-]/g, "");
+  const guest = tag.split("-").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").slice(0, 60);
+  if (guest) {
+    const g = $("greet"); g.textContent = `Dear ${guest}`; g.hidden = false;
+    const sm = document.createElement("small"); sm.textContent = "an invitation, just for you"; g.appendChild(sm);
+    $("guest").textContent = `${guest}, you are warmly invited`; $("guest").hidden = false;
   }
 
-  // story
-  $("timeline").innerHTML = C.story.map(s => `
-    <div class="t-item reveal ${s.photo ? "" : "nophoto"}">
-      <div class="t-photo" ${s.photo ? `style="background-image:url('${s.photo}'),linear-gradient(135deg,#e7c9b8,#d3a0a8)"` : ""}></div>
-      <div class="t-text"><span class="t-when">${s.when}</span><h3>${s.title}</h3><p>${s.text}</p></div>
-    </div>`).join("");
+  // hero photo
+  if (C.heroPhoto) { $("heroImg").src = C.heroPhoto; } else document.querySelector(".hero-ph").remove();
 
-  // gallery (images that fail to load are removed)
-  const grid = $("grid");
-  C.gallery.forEach(src => {
-    const im = new Image(); im.alt = "Our photo"; im.loading = "lazy";
-    im.onload = () => { im.classList.add("loaded"); grid.appendChild(im); };
-    im.onclick = () => { const lb = $("lightbox"); lb.querySelector("img").src = src; lb.hidden = false; };
-    im.src = src;
-  });
-  $("lightbox").onclick = () => $("lightbox").hidden = true;
-  if (!C.gallery.length) $("gallery").remove();
-
-  // events + venue
-  $("cards").innerHTML = C.events.map(e => `<div class="card reveal"><h3>${e.name}</h3><p>${e.time}</p><p>${e.place}</p></div>`).join("");
-  $("venueName").textContent = C.venue.name; $("venueAddr").textContent = C.venue.address;
-  $("mapBtn").href = C.venue.mapsLink;
-
-  // RSVP
-  const r = C.rsvp || {};
-  const hasRsvp = r.formLink || r.whatsapp || r.email;
-  if (!hasRsvp) $("rsvp").remove();
-  else {
-    $("deadline").textContent = r.deadlineText || "";
-    $("rsvpForm").addEventListener("submit", e => {
-      e.preventDefault();
-      if (r.formLink) { window.open(r.formLink, "_blank", "noopener"); return; }
-      const name = $("guestName").value.trim() || "____";
-      const attend = document.querySelector('input[name="attend"]:checked').value;
-      const n = $("guestCount").value || "1";
-      const text = `Dear ${C.partner1} & ${C.partner2}, this is ${name}. ${attend}. Guests: ${n}.`;
-      const href = r.whatsapp
-        ? `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(text)}`
-        : `mailto:${r.email}?subject=${encodeURIComponent("RSVP — " + names)}&body=${encodeURIComponent(text)}`;
-      window.open(href, "_blank", "noopener");
-    });
+  // petals
+  const pt = $("petals");
+  const pc = ["#f3b6d3", "#e9c4e6", "#f7d3e0", "#d8b6ee"];
+  for (let i = 0; i < 18; i++) {
+    const e = document.createElement("i");
+    e.style.left = Math.random() * 100 + "%";
+    e.style.background = pc[i % pc.length];
+    e.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+    e.style.animationDuration = 9 + Math.random() * 9 + "s";
+    e.style.animationDelay = -Math.random() * 18 + "s";
+    e.style.scale = (.6 + Math.random() * .7).toFixed(2);
+    pt.appendChild(e);
   }
-
-  // venue card + add to calendar
-  $("venueCard").href = C.venue.mapsLink; $("venueSmall").textContent = `${C.venue.name} · ${C.venue.address}`;
-  $("calBtn").onclick = e => {
-    e.preventDefault();
-    const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-    const st = new Date(C.date), en = new Date(st.getTime() + 4 * 3600e3);
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `DTSTART:${f(st)}`, `DTEND:${f(en)}`,
-      `SUMMARY:Wedding of ${names}`, `LOCATION:${C.venue.name}, ${C.venue.address}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "wedding.ics"; a.click();
-  };
-
-  // scratch-to-reveal date
-  (() => {
-    const box = $("scratch"), cv = $("scratchCanvas"), ctx = cv.getContext("2d");
-    let w, h, drawing = false, last = 0;
-    const paint = () => {
-      const r = box.getBoundingClientRect(); w = cv.width = r.width; h = cv.height = r.height;
-      const g = ctx.createLinearGradient(0, 0, w, h);
-      g.addColorStop(0, "#c9a24a"); g.addColorStop(.5, "#f1d98f"); g.addColorStop(1, "#b88a2e");
-      ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(60,40,10,.75)"; ctx.font = "600 13px Inter,sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("SCRATCH TO REVEAL THE DATE ✦", w / 2, h / 2 + 4);
-    };
-    const COLS = 16, ROWS = 4, seen = new Set();
-    const scratch = e => {
-      if (!drawing) return;
-      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); ctx.arc(x, y, 24, 0, 7); ctx.fill();
-      // mark every grid cell the brush touches
-      for (let cx = 0; cx < COLS; cx++) for (let cy = 0; cy < ROWS; cy++) {
-        const mx = (cx + .5) * w / COLS, my = (cy + .5) * h / ROWS;
-        if (Math.hypot(mx - x, my - y) < 24) seen.add(cx * ROWS + cy);
-      }
-      if (seen.size / (COLS * ROWS) > .6) { box.classList.add("done"); box.querySelector(".scratch-label").textContent = "Save the date"; }
-    };
-    cv.addEventListener("pointerdown", e => { drawing = true; cv.setPointerCapture(e.pointerId); scratch(e); });
-    cv.addEventListener("pointermove", scratch);
-    cv.addEventListener("pointerup", () => { drawing = false; });
-    // hero is hidden until the intro finishes, so paint once it has size
-    new ResizeObserver(() => { if (!box.classList.contains("done") && box.offsetWidth) paint(); }).observe(box);
-  })();
 
   // countdown
-  const target = new Date(C.date).getTime();
-  const cd = $("countdown");
+  const target = new Date(C.date).getTime(), cd = $("countdown");
   const tick = () => {
     let d = Math.max(0, target - Date.now()) / 1000;
-    const parts = [["Days", 86400], ["Hours", 3600], ["Mins", 60], ["Secs", 1]].map(([l, s]) => {
+    cd.innerHTML = [["Days", 86400], ["Hours", 3600], ["Mins", 60], ["Secs", 1]].map(([l, s]) => {
       const v = Math.floor(d / s); d -= v * s; return `<div><b>${String(v).padStart(2, "0")}</b><small>${l}</small></div>`;
-    });
-    cd.innerHTML = parts.join("");
+    }).join("");
   };
   if (isNaN(target)) cd.remove(); else { tick(); setInterval(tick, 1000); }
 
-  // scroll reveal
-  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { threshold: .15 });
-  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  // ---- invitation letter ----
+  $("dear").textContent = C.letterGreeting || "";
+  $("letterBody").textContent = C.letter || "";
+  (C.families || []).forEach(f => {
+    const d = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = f.partner || "";
+    const b = document.createElement("b"); b.textContent = f.label || "";
+    d.append(h, b);
+    [].concat(f.names).filter(Boolean).forEach(n => { const p = document.createElement("p"); p.textContent = n; d.appendChild(p); });
+    $("fams").appendChild(d);
+  });
+  // sealed card: tap the seal and the two doors swing open
+  const gate = $("gate");
+  $("sealMono").textContent = C.monogram || `${C.partner1[0]} & ${C.partner2[0]}`;
+  const burst = (host, x, y, n, colors, chars) => {
+    for (let i = 0; i < n; i++) {
+      const e = document.createElement("span"); e.className = chars ? "mini" : "burst";
+      if (chars) e.textContent = chars; else e.style.background = colors[i % colors.length];
+      e.style.left = x + "px"; e.style.top = y + "px"; host.appendChild(e);
+      const ang = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 130;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 40;
+      const an = e.animate([{ transform: "translate(-50%,-50%) scale(.4) rotate(0)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 80}px)) scale(1) rotate(${Math.random() * 540}deg)`, opacity: 0 }],
+        { duration: 1300 + Math.random() * 700, easing: "cubic-bezier(.2,.6,.4,1)" });
+      an.onfinish = () => e.remove();
+    }
+  };
+  const openGate = () => {
+    if (gate.classList.contains("open")) return;
+    gate.classList.add("open");
+    if (!reduce) burst(gate, gate.clientWidth / 2, gate.clientHeight * .46, 22, ["#f3b6d3", "#e9c4e6", "#f7d3e0", "#d8b6ee", "#f1d38a"]);
+  };
+  $("seal").addEventListener("click", openGate);
+  gate.addEventListener("click", e => { if (e.target.classList.contains("door")) openGate(); });
+  if (reduce) gate.classList.add("open");
+  // opens by itself if nobody taps it for a while, so no one misses the letter
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { setTimeout(openGate, 6000); o.disconnect(); } }, { threshold: .6 }).observe(gate);
 
-  // music
+  // ---- save the date calendar (venue-local date parts) ----
+  const parts = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || ""); return m ? m.slice(1).map(Number) : null; };
+  const W = parts(C.date);
+  if (W) {
+    const [y, mo, day] = W;
+    const monthName = new Date(Date.UTC(y, mo - 1, 1)).toLocaleString("en-GB", { month: "long", timeZone: "UTC" });
+    $("calMonth").textContent = monthName; $("calYear").textContent = y;
+    $("mono").textContent = C.monogram || `${C.partner1[0]} & ${C.partner2[0]}`;
+    const first = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(), len = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    const meh = (C.events || []).map(e => parts(e.start)).filter(p => p && p[0] === y && p[1] === mo && p[2] !== day).map(p => p[2]);
+    let html = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(w => `<span class="wd">${w}</span>`).join("");
+    for (let i = 0; i < first; i++) html += "<span></span>";
+    for (let d = 1; d <= len; d++) html += `<span class="${d === day ? "wed" : meh.includes(d) ? "meh" : ""}">${d}</span>`;
+    $("calGrid").innerHTML = html;
+    if (!meh.length) document.querySelector(".k-ring").nextSibling?.remove(), document.querySelector(".k-ring").remove();
+    $("bigDate").textContent = C.dateText;
+
+    // a heart hops across the dates and lands on the wedding day; tap a date to send it there
+    const grid = $("calGrid"), heartEl = document.createElement("span");
+    heartEl.className = "flyheart"; heartEl.textContent = "♥"; heartEl.setAttribute("aria-hidden", "true"); grid.appendChild(heartEl);
+    const cells = [...grid.querySelectorAll("span:not(.wd):not(.flyheart)")].filter(c => c.textContent);
+    const wedCell = cells.find(c => c.classList.contains("wed"));
+    const at = c => [c.offsetLeft + c.offsetWidth / 2, c.offsetTop + c.offsetHeight / 2];
+    let cur = null, hopping = false;
+    const hop = (path, done) => {
+      if (!path.length) return done && done();
+      hopping = true;
+      const from = cur ? at(cur) : at(path[0]), to = at(path[0]);
+      const mid = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 46];
+      wedCell.classList.remove("landed");
+      const a = heartEl.animate([
+        { transform: `translate(${from[0]}px, ${from[1]}px) scale(${cur ? 1 : .2})`, opacity: cur ? 1 : 0 },
+        { transform: `translate(${mid[0]}px, ${mid[1]}px) scale(.8)`, opacity: 1 },
+        { transform: `translate(${to[0]}px, ${to[1]}px) scale(1.1)`, opacity: 1 },
+        { transform: `translate(${to[0]}px, ${to[1]}px) scale(1)`, opacity: 1 }], { duration: 520, easing: "ease-in-out", fill: "forwards" });
+      a.onfinish = () => { cur = path[0]; hop(path.slice(1), done); };
+    };
+    const land = () => { hopping = false; wedCell.classList.add("landed"); burst(grid, ...at(wedCell), 8, null, "♥"); };
+    const tour = () => {
+      if (hopping) return;
+      const pick = () => cells[Math.floor(Math.random() * cells.length)];
+      hop([pick(), pick(), pick(), wedCell], land);
+    };
+    if (reduce) { heartEl.style.cssText += `opacity:1;transform:translate(${at(wedCell)[0]}px,${at(wedCell)[1]}px)`; wedCell.classList.add("landed"); }
+    else new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { setTimeout(tour, 500); o.disconnect(); } }, { threshold: .5 }).observe(grid);
+    grid.addEventListener("click", e => {
+      const c = e.target.closest("span"); if (!c || !cells.includes(c) || hopping) return;
+      if (c === wedCell) { if (!reduce) { burst(grid, ...at(wedCell), 10, null, "♥"); heartEl.animate([{ scale: 1 }, { scale: 1.35 }, { scale: 1 }], { duration: 500, composite: "add" }); } return; }
+      if (reduce) return;
+      hop([c], () => setTimeout(() => hop([wedCell], land), 450));
+    });
+  }
+  // Google Calendar link (opens outside the page)
+  const gcal = (title, startIso, hours, where) => {
+    const st = new Date(startIso); if (isNaN(st)) return "";
+    const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+    const en = new Date(st.getTime() + (hours || 4) * 3600e3);
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      `&text=${encodeURIComponent(title)}&dates=${f(st)}/${f(en)}&location=${encodeURIComponent(where || "")}`;
+  };
+  const venueFull = `${C.venue.name}, ${C.venue.address}`;
+  $("calBtn").href = gcal(`Wedding of ${names}`, C.date, 6, venueFull);
+
+  // ---- celebrations ----
+  const hubSvg = '<svg viewBox="-12 -12 24 24" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) =>
+    `<ellipse cx="0" cy="-6" rx="2.6" ry="5.4" fill="currentColor" transform="rotate(${i * 45})"/>`).join("") + '<circle r="2.6" fill="#e9c77e"/></svg>';
+  const RIBS = 15, SPREAD = 156;
+  (C.events || []).forEach(e => {
+    const a = document.createElement("article"); a.className = "ev rv";
+    const wrap = document.createElement("div"); wrap.className = "fanwrap"; wrap.setAttribute("role", "button"); wrap.tabIndex = 0;
+    wrap.setAttribute("aria-label", `${e.name}: tap to fold and unfold the fan`);
+    const fan = document.createElement("div"); fan.className = "fan"; fan.style.setProperty("--c", e.color || "#a0257a");
+    let ribs = "";
+    for (let i = 0; i < RIBS; i++) ribs += `<span class="rib" style="--a:${(-SPREAD / 2 + i * SPREAD / (RIBS - 1)).toFixed(1)}deg"></span>`;
+    fan.innerHTML = ribs + `<span class="hub" style="color:${e.color || "#a0257a"}">${hubSvg}</span><span class="tassel"></span>`;
+    wrap.appendChild(fan);
+    const tip = document.createElement("p"); tip.className = "fan-tip"; tip.textContent = "Tap the fan";
+    const txt = document.createElement("div"); txt.className = "txt";
+    const h = document.createElement("h3"); h.textContent = e.name; h.style.color = e.color || "";
+    const w = document.createElement("p"); w.className = "w"; w.textContent = e.when || "";
+    const tbc = e.placeholder || !e.place;
+    const pl = document.createElement("p"); pl.className = "pl" + (tbc ? " tbc" : ""); pl.textContent = tbc ? (e.place || "Venue to be confirmed") : e.place;
+    const bl = document.createElement("p"); bl.className = "bl"; bl.textContent = e.blurb || "";
+    txt.append(h, w, pl, bl);
+    if (e.dress) { const dr = document.createElement("span"); dr.className = "dr"; dr.textContent = `Colour theme: ${e.dress}`; txt.appendChild(dr); }
+    const acts = document.createElement("div"); acts.className = "acts";
+    const link = e.mapsLink || (e.venue ? C.venue.mapsLink : "");
+    if (link && !tbc) { const l = document.createElement("a"); l.className = "btn"; l.href = link; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Directions"; acts.appendChild(l); }
+    const g = gcal(`${e.name} · ${names}`, e.start, e.hours, tbc ? "" : (e.venue ? venueFull : e.place));
+    if (g) { const l = document.createElement("a"); l.className = "btn"; l.href = g; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Add to calendar"; acts.appendChild(l); }
+    txt.appendChild(acts);
+    a.append(wrap, tip, txt);
+    $("evList").appendChild(a);
+    // drops in swinging, unfolds, then the details appear
+    const unfold = () => { fan.classList.add("open"); setTimeout(() => a.classList.add("shown"), reduce ? 0 : 700); };
+    if (reduce) unfold();
+    else new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { setTimeout(unfold, 1100); o.disconnect(); } }, { threshold: .35 }).observe(wrap);
+    let busy = false;
+    const toggle = () => {
+      if (busy || reduce) return; busy = true;
+      fan.classList.remove("open");
+      setTimeout(() => { fan.classList.add("open"); a.classList.add("shown"); burst(wrap, wrap.clientWidth / 2, 60, 10, ["#f7e2a6", "#f3b6d3", "#e9c4e6"]); busy = false; }, 1050);
+    };
+    wrap.addEventListener("click", toggle);
+    wrap.addEventListener("keydown", ev => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), toggle()));
+  });
+
+  // ---- little moments + lightbox ----
+  const shots = [];
+  let lbK = 0;
+  const lb = $("lightbox"), lbImg = lb.querySelector("img");
+  const showLb = k => { lbK = (k + shots.length) % shots.length; lbImg.src = shots[lbK]; $("lbCount").textContent = `${lbK + 1} / ${shots.length}`; lb.hidden = false; };
+  $("lbPrev").onclick = e => { e.stopPropagation(); showLb(lbK - 1); };
+  $("lbNext").onclick = e => { e.stopPropagation(); showLb(lbK + 1); };
+  lb.onclick = e => { if (e.target === lb || e.target.classList.contains("lb-x")) lb.hidden = true; };
+  document.addEventListener("keydown", e => { if (lb.hidden) return; if (e.key === "Escape") lb.hidden = true; if (e.key === "ArrowRight") showLb(lbK + 1); if (e.key === "ArrowLeft") showLb(lbK - 1); });
+  let sx = 0; lb.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
+  lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) showLb(lbK + (dx < 0 ? 1 : -1)); });
+  const items = (C.gallery || []).map(g => typeof g === "string" ? { src: g } : g).filter(g => g && g.src);
+  const loads = items.map(g => new Promise(res => { const im = new Image(); im.onload = () => res(g); im.onerror = () => res(null); im.src = g.src; }));
+  Promise.all(loads).then(list => {
+    list.filter(Boolean).forEach((g, i) => {
+      const k = shots.push(g.src) - 1;
+      const f = document.createElement("figure"); f.className = "arch rv"; f.tabIndex = 0;
+      f.setAttribute("role", "button"); f.setAttribute("aria-label", `Photo ${k + 1}: tap to unveil, tap again to enlarge`);
+      f.innerHTML = '<span class="pinl"></span><span class="pinr"></span><div class="ph"><div class="veil"></div></div>';
+      const im = new Image(); im.src = g.src; im.alt = g.caption ? `Nihshesh and Khyati, ${g.caption}` : `Photo ${k + 1}`; im.loading = "lazy";
+      f.querySelector(".ph").prepend(im);
+      if (g.caption) { const fc = document.createElement("figcaption"); fc.textContent = g.caption; f.appendChild(fc); }
+      const unveil = () => f.classList.add("unveiled");
+      const act = () => f.classList.contains("unveiled") ? showLb(k) : unveil();
+      f.onclick = act; f.onkeydown = e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), act());
+      $("moments").appendChild(f); watch(f);
+      if (reduce) unveil();
+      else new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { setTimeout(unveil, 1400 + i * 450); o.disconnect(); } }, { threshold: .6 }).observe(f);
+    });
+    if (shots.length) $("gallery").hidden = false;
+  });
+
+  // ---- venue ----
+  $("cityName").textContent = C.city || "";
+  $("venueName").textContent = C.venue.name; $("venueAddr").textContent = C.venue.address;
+  $("mapBtn").href = C.venue.mapsLink;
+  if (C.venue.qr) { $("qrImg").src = C.venue.qr; $("qrBox").hidden = false; }
+
+  // ---- RSVP: prepares a WhatsApp reply ----
+  const r = C.rsvp || {};
+  $("deadline").textContent = r.deadlineText || "";
+  (C.contacts || []).filter(c => c && c.phone).forEach(c => {
+    const a = document.createElement("a"); a.href = `tel:${c.phone.replace(/[^\d+]/g, "")}`;
+    a.textContent = c.phone;
+    const s = document.createElement("small"); s.textContent = c.name ? `${c.name} · tap to call` : "Tap to call"; a.appendChild(s);
+    $("contacts").appendChild(a);
+  });
+  const send = $("rSend");
+  const build = () => {
+    const nm = $("rName").value.trim() || "A guest", yes = $("rYes").checked, n = Math.max(1, +$("rCount").value || 1);
+    $("rCountWrap").hidden = !yes;
+    let t = yes ? `Namaste! ${nm} will be there for the wedding of ${names} on ${C.dateText}. We are ${n} ${n === 1 ? "person" : "people"}.`
+                : `Namaste! ${nm} won't be able to make it to the wedding of ${names}, but sends warm blessings.`;
+    if ($("rNote").value.trim()) t += `\n\n${$("rNote").value.trim()}`;
+    send.href = `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(t)}`;
+    $("preview").textContent = t;
+    const typed = $("rName").value.trim();
+    $("dearText").textContent = typed ? `Dear ${typed}` : "Dear guest";
+  };
+  if (r.whatsapp) { document.querySelector(".rcard").addEventListener("input", build); document.querySelector(".rcard").addEventListener("change", build); build(); }
+  else { send.remove(); }
+
+  // ---- butterflies ----
+  if (!reduce) [["hero", "8%", "38%", 0], ["events", "70%", "6%", -5], ["gallery", "10%", "4%", -9], ["venue", "62%", "12%", -3]].forEach(([id, x, y, d]) => {
+    const b = document.createElement("span"); b.className = "bfly"; b.innerHTML = "<i></i><i></i>";
+    b.style.left = x; b.style.top = y; b.style.animationDelay = d + "s"; $(id).appendChild(b);
+  });
+  // gentle parallax on the couple's photo
+  const hp = document.querySelector(".hero-ph");
+  if (hp && !reduce) addEventListener("scroll", () => { const y = Math.min(scrollY, 900); hp.style.transform = `translateY(${y * -0.08}px) scale(${1 + y * 0.00008})`; }, { passive: true });
+
+  // ---- scroll reveal ----
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .18 });
+  function watch(el) { if (reduce) el.classList.add("in"); else io.observe(el); }
+  document.querySelectorAll(".rv, .cal, .map").forEach(watch);
+
+  // ---- music ----
   const bgm = $("bgm"), mb = $("musicBtn");
   if (C.music) {
-    bgm.src = C.music; mb.hidden = false;
-    mb.onclick = () => { bgm.paused ? bgm.play() : bgm.pause(); mb.classList.toggle("off", bgm.paused); };
+    bgm.src = C.music; bgm.volume = 0;
+    const MAXV = 0.3;
+    bgm.addEventListener("play", () => {
+      if (bgm.volume >= MAXV) return;
+      const t0 = performance.now();
+      const step = () => { const k = Math.min(1, (performance.now() - t0) / 3000); bgm.volume = MAXV * k; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, { once: true });
+    let wasOn = false;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { wasOn = !bgm.paused; bgm.pause(); } else if (wasOn) bgm.play().catch(() => {});
+    });
+    mb.onclick = () => {
+      if (bgm.paused) bgm.play().catch(() => {}); else bgm.pause();
+      const off = bgm.paused; mb.classList.toggle("off", off); mb.setAttribute("aria-label", off ? "Turn music on" : "Turn music off");
+    };
+  } else if (C.tune && window.Tune) {
+    mb.onclick = () => { const on = Tune.toggle(); mb.classList.toggle("off", !on); mb.setAttribute("aria-label", on ? "Turn music off" : "Turn music on"); };
   }
 
-  // ---- intro ----
-  const intro = $("intro"), vid = $("introVideo");
+  // ---- opening: untie the ribbon, curtains close and part ----
+  const cover = $("cover"), curt = $("curtains"), inv = $("invite");
   let opened = false;
-  const reveal = () => {
-    intro.classList.add("done");
+  const showInvite = () => {
     document.body.classList.remove("locked");
-    $("invite").classList.add("show"); $("invite").removeAttribute("aria-hidden");
+    inv.classList.add("show"); inv.removeAttribute("aria-hidden");
     window.scrollTo(0, 0);
-    setTimeout(() => intro.remove(), 1200);
+    if (C.music || (C.tune && window.Tune)) mb.hidden = false;
   };
-  const open = () => {
+  const startMusic = () => {
+    if (C.music) bgm.play().catch(() => { mb.classList.add("off"); mb.setAttribute("aria-label", "Turn music on"); });
+    else if (C.tune && window.Tune) Tune.start();
+  };
+  const finishOpen = () => {
+    cover.classList.add("untie");
+    setTimeout(() => curt.classList.add("closed"), 750);
+    setTimeout(() => { cover.remove(); showInvite(); curt.classList.remove("closed"); }, 1450);
+    setTimeout(() => curt.remove(), 2800);
+  };
+
+  {
+  // ---- the ribbon: stretches with the finger, snaps open when pulled far enough ----
+  const box = cover.querySelector(".cover-in"), rEl = $("ribbon"), svg = $("ribbonSvg"), bw = $("bowwrap");
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (attrs) => { const p = document.createElementNS(NS, "path"); p.setAttribute("fill", "none"); for (const k in attrs) p.setAttribute(k, attrs[k]); svg.appendChild(p); return p; };
+  // pearl strings hang in swags from the edges to the bow, behind the ribbon
+  const swags = [0, 1, 2, 3].map(i => [mk({ stroke: "#9b6f8f", "stroke-opacity": ".35", "stroke-linecap": "round", "stroke-dasharray": "0 8.5" }),
+    mk({ stroke: "#fffaf2", "stroke-linecap": "round", "stroke-dasharray": "0 8.5" })]);
+  // satin band: soft dark edge, body, broad sheen toward the top edge, fine bright line
+  const layers = [["#9a3a80", 1, 0], ["#c35aa8", .84, 0], ["#da86c2", .5, -.14], ["#f4c4e6", .22, -.22], ["#fff", .06, -.28]].map(([c, k, o]) =>
+    [mk({ stroke: c, "stroke-linecap": "butt", ...(o ? { filter: "url(#rsoft)" } : {}), ...(c === "#fff" ? { "stroke-opacity": ".6" } : {}) }), k, o]);
+  svg.insertAdjacentHTML("afterbegin", '<defs><filter id="rsoft" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs>');
+  let W = 0, H = 0, Y0 = 0, RW = 22;
+  const measure = () => { W = box.clientWidth; H = box.clientHeight; Y0 = rEl.offsetTop + rEl.offsetHeight / 2; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); };
+  measure(); new ResizeObserver(measure).observe(box);
+  const cubic = (p0, p1, p2, p3, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t;
+    return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; });
+  const half = (A, F, dir) => cubic(A, [A[0] + (F[0] - A[0]) * .45, A[1]], [F[0] - (F[0] - A[0]) * .4, F[1]], F, 28);
+  const dOf = pts => "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+  const offset = (pts, o) => pts.map((p, i) => { const q = pts[Math.min(pts.length - 1, i + 1)], r = pts[Math.max(0, i - 1)];
+    const dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1; return [p[0] - dy / l * o, p[1] + dx / l * o]; });
+  const len = pts => pts.reduce((a, p, i) => i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0, 0);
+  const sag = (A, B, h, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; // hanging curve A -> B
+    return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t + Math.sin(t * Math.PI) * h]; });
+  const draw = (parts, bow, fade = 1) => {
+    const total = parts.reduce((a, p) => a + len(p), 0);
+    const w = RW * Math.max(.7, 1 - Math.max(0, total - (W + 60)) / W * .9);   // thins as it stretches
+    layers.forEach(([p, k, o]) => { p.setAttribute("d", parts.map(pt => dOf(o ? offset(pt, o * w) : pt)).join(" ")); p.setAttribute("stroke-width", (w * k).toFixed(2)); });
+    if (bow) {
+      const ends = [[W * .03, Y0 + 3], [W * .97, Y0 + 3]], hs = [30, 52];
+      swags.forEach(([sh, pe], i) => {
+        const side = i % 2, A = ends[side], h = hs[i >> 1] * fade;
+        const B = [bow[0] + (side ? 6 : -6), bow[1] + 6];
+        const d = dOf(sag(A, B, h));
+        sh.setAttribute("d", d); pe.setAttribute("d", d);
+        sh.setAttribute("stroke-width", "6.4"); pe.setAttribute("stroke-width", "5.2");
+        sh.setAttribute("transform", "translate(0.6 1.4)");
+      });
+    } else swags.forEach(([sh, pe]) => { sh.setAttribute("d", ""); pe.setAttribute("d", ""); });
+  };
+  const rubber = (v, m) => m * Math.tanh(v / m);
+  let gx = 0, dx = 0, dy = 0, vx = 0, vy = 0, dragging = false, snapping = false, t0 = performance.now(), start = null, last = null;
+  const bowAt = pts => { // bow sits on the ribbon near the middle, sliding with the pull
+    const fall = Math.exp(-(((gx - W / 2) / (W * .3)) ** 2)), tx = W / 2 + dx * fall;
+    let best = pts[0], k = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - tx) < Math.abs(best[0] - tx)) { best = p; k = i; } });
+    const q = pts[Math.min(pts.length - 1, k + 1)], r = pts[Math.max(0, k - 1)];
+    const ang = Math.atan2(q[1] - r[1], q[0] - r[0]) * 180 / Math.PI;
+    bw.style.transform = `translate(${(best[0] - W / 2).toFixed(1)}px, ${(best[1] - Y0).toFixed(1)}px) rotate(${(ang * .7 + dx * .02).toFixed(2)}deg)`;
+    return best;
+  };
+  const frame = now => {
+    if (snapping || opened && !dragging && !snapping) return;
+    if (!dragging) {
+      vx += -0.09 * dx - 0.16 * vx; vy += -0.09 * dy - 0.16 * vy; dx += vx; dy += vy;
+      gx += (W / 2 - gx) * .04;
+    }
+    const sway = dragging ? 0 : 4 * Math.sin((now - t0) / 650);
+    const F = [gx + dx, Y0 + dy + sway];
+    const pts = half([-30, Y0], F).concat(half([W + 30, Y0], F).reverse().slice(1));
+    draw([pts], bowAt(pts));
+    requestAnimationFrame(frame);
+  };
+  gx = W / 2; requestAnimationFrame(frame);
+
+  const snap = () => {
+    if (snapping) return; snapping = true;
+    try { navigator.vibrate && navigator.vibrate(15); } catch (_) {}
+    startMusic();
+    const F = [gx + dx, Y0 + dy], s0 = performance.now();
+    cover.classList.add("untie");
+    const step = now => {
+      const k = Math.min(1, (now - s0) / 650), e = 1 - (1 - k) ** 3;
+      const L = [F[0] - (F[0] + 90) * e, F[1] + (Y0 + 140 - F[1]) * e + Math.sin(e * Math.PI) * 30];
+      const R = [F[0] + (W + 90 - F[0]) * e, F[1] + (Y0 + 140 - F[1]) * e + Math.sin(e * Math.PI) * 30];
+      draw([half([-30, Y0], L), half([W + 30, Y0], R)], null);
+      svg.style.opacity = String(1 - Math.max(0, k - .6) / .4);
+      if (k < 1) requestAnimationFrame(step); else svg.style.visibility = "hidden";
+    };
+    requestAnimationFrame(step);
+    setTimeout(finishOpen, 350);
+  };
+  const open = () => { // tap or keyboard: the ribbon gets a quick tug, then snaps
     if (opened) return; opened = true;
-    if (C.music) bgm.play().catch(() => {});
-    if (C.introVideo) { vid.muted = false; vid.play().catch(() => { vid.muted = true; vid.play(); }); vid.onended = reveal; setTimeout(reveal, 15000); }
-    else { intro.classList.add("open"); setTimeout(reveal, 2200); }
+    if (reduce) { startMusic(); cover.remove(); curt.remove(); showInvite(); return; }
+    const s0 = performance.now(), fx = dx, fy = dy;
+    const tug = now => { const k = Math.min(1, (now - s0) / 260), e = k * (2 - k); dx = fx * (1 - e); dy = fy + (120 - fy) * e;
+      const F = [gx + dx, Y0 + dy]; const pts = half([-30, Y0], F).concat(half([W + 30, Y0], F).reverse().slice(1)); draw([pts], bowAt(pts));
+      if (k < 1) requestAnimationFrame(tug); else snap(); };
+    requestAnimationFrame(tug);
   };
-  if (C.introVideo) {
-    vid.src = C.introVideo; vid.hidden = false; $("envelope").hidden = true;
-    vid.onerror = () => { vid.hidden = true; $("envelope").hidden = false; C.introVideo = ""; };
+  const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cover.addEventListener("pointerdown", e => {
+    if (opened || snapping) return;
+    const [x, y] = local(e);
+    start = { x, y, t: performance.now(), near: Math.abs(y - Y0) < 120 && x > -20 && x < W + 20 };
+    if (start.near) {
+      dragging = true; gx = Math.min(W - 30, Math.max(30, x)); dx = 0; dy = 0; vx = vy = 0; last = { x, y, t: start.t };
+      try { cover.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    e.preventDefault();
+  });
+  cover.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const [x, y] = local(e), now = performance.now();
+    dx = rubber(x - start.x, 150); dy = rubber(y - start.y, 200);
+    vx = (x - last.x) / Math.max(8, now - last.t) * 8; vy = (y - last.y) / Math.max(8, now - last.t) * 8; last = { x, y, t: now };
+    if (Math.hypot(x - start.x, y - start.y) > 300) { dragging = false; opened = true; snap(); }
+    e.preventDefault();
+  });
+  const release = e => {
+    if (!start) return;
+    const [x, y] = local(e), moved = Math.hypot(x - start.x, y - start.y), quick = performance.now() - start.t < 350;
+    const wasDragging = dragging; dragging = false; start = null;
+    if (opened) return;
+    if (moved < 10 && quick) { open(); return; }
+    if (wasDragging && Math.hypot(dx, dy) > 95) { opened = true; snap(); return; }
+    vx *= .6; vy *= .6; // springs back with a wobble
+  };
+  cover.addEventListener("pointerup", release);
+  cover.addEventListener("pointercancel", e => { dragging = false; start = null; });
+  cover.addEventListener("contextmenu", e => e.preventDefault());
+  cover.addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open()));
   }
-  intro.addEventListener("click", open);
-  intro.addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && open());
 })();
