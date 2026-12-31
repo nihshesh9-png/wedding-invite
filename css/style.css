@@ -136,11 +136,12 @@ h2 em { font-size: 1.3em; }
   padding: 34px 20px 30px; box-shadow: 0 20px 44px #6b3a7a26; }
 .dear { font: italic 500 23px var(--serif); color: var(--plum); margin: 0 0 10px; }
 .letter .body { margin: 0 auto; max-width: 34ch; }
-.fams { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 22px; }
+.fams { display: grid; grid-template-columns: 1fr 1.1fr; gap: 6px; margin-top: 22px; }
 .fams > div + div { border-left: 1px solid #c49e5280; }
 .fams h3 { font: 400 40px/1.1 var(--script); color: var(--plum); margin: 0; }
 .fams b { display: block; font: 600 13px var(--serif); letter-spacing: .1em; color: var(--mag); margin: 4px 0 8px; }
 .fams p { margin: 0; font-size: 16px; line-height: 1.55; }
+.fams p.long { white-space: nowrap; font-size: min(14px, 3.5vw); }
 .wl { font: 400 34px var(--script); color: var(--mag); margin: 22px 0 0; }
 
 /* calendar */
