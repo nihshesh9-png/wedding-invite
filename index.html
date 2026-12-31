@@ -17,21 +17,28 @@
 <!-- Cover: tap to untie the ribbon -->
 <div id="cover" role="button" tabindex="0" aria-label="Open invitation">
   <div class="cover-in">
-    <img class="fl fl-tl" src="assets/img/flowers-top.webp" alt="">
-    <img class="fl fl-tr" src="assets/img/flowers-top.webp" alt="">
-    <img class="fl fl-bl" src="assets/img/flowers-bottom.webp" alt="">
-    <img class="fl fl-br" src="assets/img/flowers-bottom.webp" alt="">
+    <img class="cv-corner cv-l" src="assets/img/cover-corner.webp" alt="">
+    <img class="cv-corner cv-r" src="assets/img/cover-corner.webp" alt="">
+    <img class="cv-bottom" src="assets/img/cover-bottom.webp" alt="">
     <div class="cover-text">
       <p class="greet" id="greet" hidden></p>
-      <p class="deva" id="coverLine"></p>
-      <h1 class="names"><span id="c1"></span><i>&amp;</i><span id="c2"></span></h1>
-      <p class="tag" id="cTag"></p>
-      <p class="when" id="cWhen"></p>
-      <span class="orn" aria-hidden="true"></span>
+      <svg class="ganesh" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17.5 12.5 19 6.5l2.6 3.6L24 4.5l2.4 5.6L29 6.5l1.5 6z"/>
+        <path d="M15 16c5-4 13-4 18 0"/>
+        <path d="M15 16c-4-1-8 1-9 5s1 8 5 9 5-1 6-3"/><path d="M33 16c4-1 8 1 9 5s-1 8-5 9-5-1-6-3"/>
+        <path d="M17 27c1 3 3 4 5 4"/><path d="M31 27c-1 3-2 4-4 4.5"/>
+        <path d="M22 21c-.5 6 0 11 3 14.5 2.5 3 6.5 3 7.5 0 .7-2-1-3.5-2.5-2.5"/><path d="M26 21c0 5 .8 8.5 3 11"/>
+        <circle cx="20" cy="19.5" r=".6" fill="currentColor"/><circle cx="28" cy="19.5" r=".6" fill="currentColor"/>
+        <path d="M24 14.5v2.6"/><path d="M19.5 30.5l-1.8 2.6"/>
+      </svg>
+      <p class="deva-line"><span id="coverLine"></span></p>
+      <h1 class="cnames"><span class="n1" id="c1"></span><i>&amp;</i><span class="n2" id="c2"></span></h1>
+      <p class="cwhen" id="cWhen"></p>
     </div>
-    <div class="ribbon" id="ribbon" aria-hidden="true"><div class="bowwrap" id="bowwrap"><div class="bow"><img class="bw bw-tail-l" src="assets/img/bow-tail-l.webp" alt="" draggable="false"><img class="bw bw-tail-r" src="assets/img/bow-tail-r.webp" alt="" draggable="false"><img class="bw bw-loop-l" src="assets/img/bow-loop-l.webp" alt="" draggable="false"><img class="bw bw-loop-r" src="assets/img/bow-loop-r.webp" alt="" draggable="false"><img class="bw bw-knot" src="assets/img/bow-knot.webp" alt="" draggable="false"><img class="bw bw-charm" src="assets/img/bow-charm.webp" alt="" draggable="false"></div></div></div>
+    <div class="ribbon" id="ribbon" aria-hidden="true"><div class="bowwrap" id="bowwrap"><div class="bow"><img class="bw bw-tail-l" src="assets/img/bow-tail-l.webp" alt="" draggable="false"><img class="bw bw-tail-r" src="assets/img/bow-tail-r.webp" alt="" draggable="false"><img class="bw bw-loop-l" src="assets/img/bow-loop-l.webp" alt="" draggable="false"><img class="bw bw-loop-r" src="assets/img/bow-loop-r.webp" alt="" draggable="false"><img class="bw bw-knot" src="assets/img/bow-knot.webp" alt="" draggable="false"></div></div></div>
     <svg class="ribbon-svg" id="ribbonSvg" aria-hidden="true"></svg>
     <p class="hint" id="hint"></p>
+    <button class="skip" id="skipBtn" type="button">Skip opening</button>
   </div>
 </div>
 <div id="curtains" aria-hidden="true"><span class="cur cur-l"></span><span class="cur cur-r"></span></div>

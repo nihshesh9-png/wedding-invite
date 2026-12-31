@@ -7,10 +7,10 @@
   // ---- text ----
   for (const [a, b] of [["c1", "c2"], ["p1", "p2"], ["f1", "f2"]]) { $(a).textContent = C.partner1; $(b).textContent = C.partner2; }
   const whenLine = `${C.dateText.replace(/^\w+,\s*/, "")} · ${C.city || ""}`.replace(/ · $/, "");
-  $("cWhen").textContent = whenLine; $("hWhen").textContent = whenLine;
-  $("cTag").textContent = C.tagline || "";
+  $("hWhen").textContent = whenLine;
+  { const cw = $("cWhen"); cw.textContent = C.dateText.replace(/^\w+,\s*/, ""); if (C.city) { const b = document.createElement("b"); b.textContent = "◆"; cw.append(b, C.city); } }
   $("hint").textContent = C.introHint || "Tap to open";
-  if (C.coverLine) $("coverLine").textContent = C.coverLine; else $("coverLine").remove();
+  if (C.coverLine) $("coverLine").textContent = C.coverLine; else $("coverLine").parentElement.remove();
   if (C.blessing) $("blessing").textContent = C.blessing; else $("blessing").remove();
   $("footNote").textContent = C.footerNote || "";
 
@@ -323,10 +323,10 @@
   const swags = [0, 1, 2, 3].map(i => [mk({ stroke: "#9b6f8f", "stroke-opacity": ".35", "stroke-linecap": "round", "stroke-dasharray": "0 8.5" }),
     mk({ stroke: "#fffaf2", "stroke-linecap": "round", "stroke-dasharray": "0 8.5" })]);
   // satin band: soft dark edge, body, broad sheen toward the top edge, fine bright line
-  const layers = [["#9a3a80", 1, 0], ["#c35aa8", .84, 0], ["#da86c2", .5, -.14], ["#f4c4e6", .22, -.22], ["#fff", .06, -.28]].map(([c, k, o]) =>
-    [mk({ stroke: c, "stroke-linecap": "butt", ...(o ? { filter: "url(#rsoft)" } : {}), ...(c === "#fff" ? { "stroke-opacity": ".6" } : {}) }), k, o]);
-  svg.insertAdjacentHTML("afterbegin", '<defs><filter id="rsoft" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs>');
-  let W = 0, H = 0, Y0 = 0, RW = 22;
+  const layers = [["#894759", 1, 0], ["#d37a8b", .9, 0], ["#a85263", .3, .3], ["#eb9ca9", .48, -.1], ["#f7b0ba", .22, -.16], ["#fff", .05, -.42]].map(([c, k, o]) =>
+    [mk({ stroke: c, "stroke-linecap": "butt", ...(o ? { filter: "url(#rsoft)" } : {}), ...(c === "#fff" ? { "stroke-opacity": ".7" } : {}) }), k, o]);
+  svg.insertAdjacentHTML("afterbegin", '<defs><filter id="rsoft" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>');
+  let W = 0, H = 0, Y0 = 0, RW = 40;
   const measure = () => { W = box.clientWidth; H = box.clientHeight; Y0 = rEl.offsetTop + rEl.offsetHeight / 2; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); };
   measure(); new ResizeObserver(measure).observe(box);
   const cubic = (p0, p1, p2, p3, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t;
@@ -343,7 +343,7 @@
     const w = RW * Math.max(.7, 1 - Math.max(0, total - (W + 60)) / W * .9);   // thins as it stretches
     layers.forEach(([p, k, o]) => { p.setAttribute("d", parts.map(pt => dOf(o ? offset(pt, o * w) : pt)).join(" ")); p.setAttribute("stroke-width", (w * k).toFixed(2)); });
     if (bow) {
-      const ends = [[W * .03, Y0 + 3], [W * .97, Y0 + 3]], hs = [30, 52];
+      const ends = [[W * .03, Y0 + 12], [W * .97, Y0 + 12]], hs = [30, 52];
       swags.forEach(([sh, pe], i) => {
         const side = i % 2, A = ends[side], h = hs[i >> 1] * fade;
         const B = [bow[0] + (side ? 6 : -6), bow[1] + 6];
@@ -405,8 +405,12 @@
     requestAnimationFrame(tug);
   };
   const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  $("skipBtn").addEventListener("click", e => {
+    e.stopPropagation(); if (opened && snapping) return;
+    opened = true; snapping = true; startMusic(); cover.remove(); curt.remove(); showInvite();
+  });
   cover.addEventListener("pointerdown", e => {
-    if (opened || snapping) return;
+    if (opened || snapping || e.target.closest(".skip")) return;
     const [x, y] = local(e);
     start = { x, y, t: performance.now(), near: Math.abs(y - Y0) < 120 && x > -20 && x < W + 20 };
     if (start.near) {
@@ -424,7 +428,7 @@
     e.preventDefault();
   });
   const release = e => {
-    if (!start) return;
+    if (!start || e.target.closest && e.target.closest(".skip")) { start = null; return; }
     const [x, y] = local(e), moved = Math.hypot(x - start.x, y - start.y), quick = performance.now() - start.t < 350;
     const wasDragging = dragging; dragging = false; start = null;
     if (opened) return;
@@ -435,6 +439,6 @@
   cover.addEventListener("pointerup", release);
   cover.addEventListener("pointercancel", e => { dragging = false; start = null; });
   cover.addEventListener("contextmenu", e => e.preventDefault());
-  cover.addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open()));
+  cover.addEventListener("keydown", e => !e.target.closest(".skip") && (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open()));
   }
 })();

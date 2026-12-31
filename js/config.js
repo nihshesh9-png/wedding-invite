@@ -8,10 +8,10 @@ window.WEDDING = {
   tagline: "are getting married",
 
   // Shown on the cover and above the names. Set to "" to hide.
-  coverLine: "॥ शुभ विवाह ॥",
+  coverLine: "शुभ विवाह",
   blessing: "॥ श्री गणेशाय नमः ॥",
   // Personal greeting: add #name to the link you send, e.g. ...#sharma-family shows "Dear Sharma Family"
-  introHint: "Pull the ribbon to open",
+  introHint: "Pull the pearls",
 
   // Main day (venue local time, with India's offset)
   date: "2027-01-26T17:00:00+05:30",
