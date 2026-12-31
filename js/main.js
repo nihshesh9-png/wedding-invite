@@ -155,7 +155,7 @@
   // each celebration is a little moving scene built from cut-out layers
   const ART = {
     haldi:   { ratio: "820 / 504", layers: ["base", "spoon"], bits: ["", "", "", "", "", "", "", ""] },
-    mehendi: { ratio: "912 / 588", layers: ["swirl", "cone", "flowers"], bits: ["", "", "", "", "", ""] },
+    mehendi: { ratio: "912 / 588", layers: ["swirl", "body"], bits: ["", "", "", "", "", ""] },
     vivah:   { ratio: "844 / 556", layers: ["base", "flame"], bits: ["", "", "", "", "", "", "", "", ""] },
     sangeet: { ratio: "844 / 556", layers: ["base", "stickl", "stickr"], bits: ["♪", "♫", "♪", "♬", "♫", "♪"] }
   };
