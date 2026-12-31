@@ -45,8 +45,11 @@ window.WEDDING = {
   // place: "" or placeholder:true shows "Venue to be confirmed"
   events: [
     { name: "Mehendi", start: "2027-01-24T16:00:00+05:30", hours: 3, when: "Sunday, 24 January · 4:00 PM",
-      place: "Venue to be confirmed", placeholder: true, mapsLink: "",
+      place: "At our home, with open doors and open hearts", mapsLink: "",
       blurb: "Henna, songs and an afternoon full of colour", color: "#3e8e6e", icon: "assets/img/medallion-0.webp", dress: "" },
+    { name: "Haldi", start: "2027-01-25T10:00:00+05:30", hours: 3, when: "Monday, 25 January · 10:00 AM",
+      place: "At our home, with open doors and open hearts", mapsLink: "",
+      blurb: "Turmeric, laughter and blessings from those closest to us", color: "#b97700", dress: "" },
     { name: "Shubh Vivah", start: "2027-01-26T17:00:00+05:30", hours: 3, when: "Tuesday, 26 January · 5:00 PM",
       place: "Dreamland Banquet, Baghpat", venue: true,
       blurb: "The pheras, the vows and the blessings of everyone we love", color: "#a0257a", icon: "assets/img/medallion-1.webp", dress: "" },
