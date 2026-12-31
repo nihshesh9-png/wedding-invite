@@ -39,10 +39,6 @@ window.WEDDING = {
     { src: "assets/img/e2.jpg" },
     { src: "assets/img/e3.jpg" },
     { src: "assets/img/e4.jpg" },
-    { src: "assets/img/g1.jpg", caption: "January 2026" },
-    { src: "assets/img/g2.jpg", caption: "July 2026" },
-    { src: "assets/img/g3.jpg", caption: "December 2026" },
-    { src: "assets/img/g4.jpg", caption: "September 2026" }
   ],
 
   // ---- Events ----------------------------------------------
