@@ -29,8 +29,8 @@ window.WEDDING = {
   letterGreeting: "Dear family and friends,",
   letter: "With the blessings of our families, we would love for you to be with us as we tie the knot and begin our forever, together.",
   families: [
-    { partner: "Nihshesh", label: "Groom's family", names: ["Awadhesh & Gaytri Dixit", "Naresh & Saroj Dixit", "Rishi Dixit"] },
-    { partner: "Khyati", label: "Bride's family", names: ["Ravikant & Anju Sharma", "Sonia Sharma & Ujjwal Vats", "Siddhi"] }
+    { partner: "Nihshesh", label: "Groom's family", names: ["Awadhesh & Gaytri Dixit", "Naresh & Saroj Dixit", "Rishi Dixit", "Tisha & Driti"] },
+    { partner: "Khyati", label: "Bride's family", names: ["Ravikant & Anju Sharma", "Ujjwal Vats & Sonia Sharma", "Siddhi"] }
   ],
 
   // ---- Little moments ----------------------------------------

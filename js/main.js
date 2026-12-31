@@ -58,7 +58,7 @@
     const h = document.createElement("h3"); h.textContent = f.partner || "";
     const b = document.createElement("b"); b.textContent = f.label || "";
     d.append(h, b);
-    [].concat(f.names).filter(Boolean).forEach(n => { const p = document.createElement("p"); p.textContent = n; if (n.length > 24) p.className = "long"; d.appendChild(p); });
+    [].concat(f.names).filter(Boolean).forEach(n => { const p = document.createElement("p"); p.textContent = n; d.appendChild(p); });
     $("fams").appendChild(d);
   });
   // sealed card: tap the seal and the two doors swing open
