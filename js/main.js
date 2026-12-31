@@ -320,13 +320,17 @@
   const NS = "http://www.w3.org/2000/svg";
   const mk = (attrs) => { const p = document.createElementNS(NS, "path"); p.setAttribute("fill", "none"); for (const k in attrs) p.setAttribute(k, attrs[k]); svg.appendChild(p); return p; };
   // pearl strings hang in swags from the edges to the bow, behind the ribbon
-  const swags = [0, 1, 2, 3].map(i => [mk({ stroke: "#9b6f8f", "stroke-opacity": ".35", "stroke-linecap": "round", "stroke-dasharray": "0 8.5" }),
-    mk({ stroke: "#fffaf2", "stroke-linecap": "round", "stroke-dasharray": "0 8.5" })]);
+  // two strands each side: the upper one has larger pearls; each is a gold setting, a pearl and a glint
+  const swags = [0, 1, 2, 3].map(i => {
+    const big = i < 2, gap = big ? "0 9" : "0 6.8", w = big ? 7.4 : 5.4;
+    return [["#b98a45", w], ["#f7e6c4", w - 2], ["#fffdf6", w * .3]].map(([c, k]) =>
+      mk({ stroke: c, "stroke-width": k.toFixed(1), "stroke-linecap": "round", "stroke-dasharray": gap }));
+  });
   // satin band: soft dark edge, body, broad sheen toward the top edge, fine bright line
   const layers = [["#894759", 1, 0], ["#d37a8b", .9, 0], ["#a85263", .3, .3], ["#eb9ca9", .48, -.1], ["#f7b0ba", .22, -.16], ["#fff", .05, -.42]].map(([c, k, o]) =>
     [mk({ stroke: c, "stroke-linecap": "butt", ...(o ? { filter: "url(#rsoft)" } : {}), ...(c === "#fff" ? { "stroke-opacity": ".7" } : {}) }), k, o]);
   svg.insertAdjacentHTML("afterbegin", '<defs><filter id="rsoft" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>');
-  let W = 0, H = 0, Y0 = 0, RW = 40;
+  let W = 0, H = 0, Y0 = 0, RW = 37;
   const measure = () => { W = box.clientWidth; H = box.clientHeight; Y0 = rEl.offsetTop + rEl.offsetHeight / 2; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); };
   measure(); new ResizeObserver(measure).observe(box);
   const cubic = (p0, p1, p2, p3, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t;
@@ -343,16 +347,14 @@
     const w = RW * Math.max(.7, 1 - Math.max(0, total - (W + 60)) / W * .9);   // thins as it stretches
     layers.forEach(([p, k, o]) => { p.setAttribute("d", parts.map(pt => dOf(o ? offset(pt, o * w) : pt)).join(" ")); p.setAttribute("stroke-width", (w * k).toFixed(2)); });
     if (bow) {
-      const ends = [[W * .03, Y0 + 12], [W * .97, Y0 + 12]], hs = [30, 52];
-      swags.forEach(([sh, pe], i) => {
-        const side = i % 2, A = ends[side], h = hs[i >> 1] * fade;
-        const B = [bow[0] + (side ? 6 : -6), bow[1] + 6];
-        const d = dOf(sag(A, B, h));
-        sh.setAttribute("d", d); pe.setAttribute("d", d);
-        sh.setAttribute("stroke-width", "6.4"); pe.setAttribute("stroke-width", "5.2");
-        sh.setAttribute("transform", "translate(0.6 1.4)");
+      swags.forEach((paths, i) => {
+        const side = i % 2, low = i >> 1, way = side ? 1 : -1;
+        const A = [side ? W - 20 : 20, Y0 + [24, 42][low]];           // at the card edge
+        const B = [bow[0] + way * [44, 58][low], bow[1] + [44, 70][low]]; // tucked behind the bow
+        const d = dOf(sag(A, B, [9, 14][low] * fade));
+        paths.forEach((p, n) => { p.setAttribute("d", d); if (n === 2) p.setAttribute("transform", "translate(-0.8 -1)"); });
       });
-    } else swags.forEach(([sh, pe]) => { sh.setAttribute("d", ""); pe.setAttribute("d", ""); });
+    } else swags.forEach(paths => paths.forEach(p => p.setAttribute("d", "")));
   };
   const rubber = (v, m) => m * Math.tanh(v / m);
   let gx = 0, dx = 0, dy = 0, vx = 0, vy = 0, dragging = false, snapping = false, t0 = performance.now(), start = null, last = null;
