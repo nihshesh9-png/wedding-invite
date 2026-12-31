@@ -152,19 +152,26 @@
   $("calBtn").href = gcal(`Wedding of ${names}`, C.date, 6, venueFull);
 
   // ---- celebrations ----
-  const hubSvg = '<svg viewBox="-12 -12 24 24" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) =>
-    `<ellipse cx="0" cy="-6" rx="2.6" ry="5.4" fill="currentColor" transform="rotate(${i * 45})"/>`).join("") + '<circle r="2.6" fill="#e9c77e"/></svg>';
-  const RIBS = 15, SPREAD = 156;
+  // each celebration is a little moving scene built from cut-out layers
+  const ART = {
+    haldi:   { ratio: "820 / 504", layers: ["base", "spoon"], bits: ["", "", "", "", "", "", "", ""] },
+    mehendi: { ratio: "912 / 588", layers: ["swirl", "cone", "flowers"], bits: ["", "", "", "", "", ""] },
+    vivah:   { ratio: "844 / 556", layers: ["base", "flame"], bits: ["", "", "", "", "", "", "", "", ""] },
+    sangeet: { ratio: "844 / 556", layers: ["base", "stickl", "stickr"], bits: ["♪", "♫", "♪", "♬", "♫", "♪"] }
+  };
   (C.events || []).forEach(e => {
     const a = document.createElement("article"); a.className = "ev rv";
-    const wrap = document.createElement("div"); wrap.className = "fanwrap"; wrap.setAttribute("role", "button"); wrap.tabIndex = 0;
-    wrap.setAttribute("aria-label", `${e.name}: tap to fold and unfold the fan`);
-    const fan = document.createElement("div"); fan.className = "fan"; fan.style.setProperty("--c", e.color || "#a0257a");
-    let ribs = "";
-    for (let i = 0; i < RIBS; i++) ribs += `<span class="rib" style="--a:${(-SPREAD / 2 + i * SPREAD / (RIBS - 1)).toFixed(1)}deg"></span>`;
-    fan.innerHTML = ribs + `<span class="hub" style="color:${e.color || "#a0257a"}">${hubSvg}</span><span class="tassel"></span>`;
-    wrap.appendChild(fan);
-    const tip = document.createElement("p"); tip.className = "fan-tip"; tip.textContent = "Tap the fan";
+    const art = ART[e.art];
+    const wrap = document.createElement("div");
+    if (art) {
+      wrap.className = `scene s-${e.art}`; wrap.setAttribute("role", "button"); wrap.tabIndex = 0;
+      wrap.setAttribute("aria-label", `${e.name}: tap to celebrate`);
+      const stage = document.createElement("div"); stage.className = "stage"; stage.style.aspectRatio = art.ratio;
+      art.layers.forEach(l => { const im = document.createElement("img"); im.src = `assets/img/ev-${e.art}-${l}.webp`; im.alt = ""; im.className = `l-${l}`; stage.appendChild(im); });
+      art.bits.forEach((ch, i) => { const s = document.createElement("span"); s.className = "bit"; s.textContent = ch; s.style.setProperty("--i", i); s.style.setProperty("--x", `${(i * 37 + 11) % 100}`); stage.appendChild(s); });
+      wrap.appendChild(stage);
+    }
+    const tip = document.createElement("p"); tip.className = "scene-tip"; tip.textContent = "Tap to celebrate";
     const txt = document.createElement("div"); txt.className = "txt";
     const h = document.createElement("h3"); h.textContent = e.name; h.style.color = e.color || "";
     const w = document.createElement("p"); w.className = "w"; w.textContent = e.when || "";
@@ -179,20 +186,19 @@
     const g = gcal(`${e.name} · ${names}`, e.start, e.hours, tbc ? "" : (e.venue ? venueFull : e.place));
     if (g) { const l = document.createElement("a"); l.className = "btn"; l.href = g; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Add to calendar"; acts.appendChild(l); }
     txt.appendChild(acts);
-    a.append(wrap, tip, txt);
+    if (art) a.append(wrap, tip, txt); else a.append(txt);
     $("evList").appendChild(a);
-    // drops in swinging, unfolds, then the details appear
-    const unfold = () => { fan.classList.add("open"); setTimeout(() => a.classList.add("shown"), reduce ? 0 : 700); };
-    if (reduce) unfold();
-    else new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { setTimeout(unfold, 1100); o.disconnect(); } }, { threshold: .35 }).observe(wrap);
-    let busy = false;
-    const toggle = () => {
-      if (busy || reduce) return; busy = true;
-      fan.classList.remove("open");
-      setTimeout(() => { fan.classList.add("open"); a.classList.add("shown"); burst(wrap, wrap.clientWidth / 2, 60, 10, ["#f7e2a6", "#f3b6d3", "#e9c4e6"]); busy = false; }, 1050);
+    const show = () => a.classList.add("shown");
+    if (reduce || !art) { show(); return; }
+    // moves only while on screen
+    new IntersectionObserver(es => { wrap.classList.toggle("live", es[0].isIntersecting); if (es[0].isIntersecting) setTimeout(show, 500); }, { threshold: .25 }).observe(wrap);
+    let timer;
+    const party = () => {
+      clearTimeout(timer); wrap.classList.add("party"); timer = setTimeout(() => wrap.classList.remove("party"), 2600);
+      burst(wrap, wrap.clientWidth / 2, wrap.clientHeight / 2, 14, ["#f7e2a6", "#f3b6d3", "#f6a623", e.color || "#a0257a"]);
     };
-    wrap.addEventListener("click", toggle);
-    wrap.addEventListener("keydown", ev => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), toggle()));
+    wrap.addEventListener("click", party);
+    wrap.addEventListener("keydown", ev => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), party()));
   });
 
   // ---- little moments + lightbox ----

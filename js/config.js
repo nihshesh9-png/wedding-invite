@@ -44,18 +44,18 @@ window.WEDDING = {
   // ---- Events ----------------------------------------------
   // place: "" or placeholder:true shows "Venue to be confirmed"
   events: [
-    { name: "Haldi", start: "2027-01-24T10:00:00+05:30", hours: 3, when: "Sunday, 24 January · 10:00 AM",
+    { name: "Haldi", art: "haldi", start: "2027-01-24T10:00:00+05:30", hours: 3, when: "Sunday, 24 January · 10:00 AM",
       place: "At our home, with open doors and open hearts", mapsLink: "",
       blurb: "Turmeric, laughter and blessings from those closest to us", color: "#b97700", dress: "" },
-    { name: "Mehendi", start: "2027-01-24T16:00:00+05:30", hours: 3, when: "Sunday, 24 January · 4:00 PM",
+    { name: "Mehendi", art: "mehendi", start: "2027-01-24T16:00:00+05:30", hours: 3, when: "Sunday, 24 January · 4:00 PM",
       place: "At our home, with open doors and open hearts", mapsLink: "",
-      blurb: "Henna, songs and an afternoon full of colour", color: "#3e8e6e", icon: "assets/img/medallion-0.webp", dress: "" },
-    { name: "Shubh Vivah", start: "2027-01-26T17:00:00+05:30", hours: 3, when: "Tuesday, 26 January · 5:00 PM",
+      blurb: "Henna, songs and an afternoon full of colour", color: "#3e8e6e", dress: "" },
+    { name: "Shubh Vivah", art: "vivah", start: "2027-01-26T17:00:00+05:30", hours: 3, when: "Tuesday, 26 January · 5:00 PM",
       place: "Dreamland Banquet, Baghpat", venue: true,
-      blurb: "The pheras, the vows and the blessings of everyone we love", color: "#a0257a", icon: "assets/img/medallion-1.webp", dress: "" },
-    { name: "Mahila Sangeet", start: "2027-01-29T14:00:00+05:30", hours: 3, when: "Friday, 29 January · 2:00 PM",
+      blurb: "The pheras, the vows and the blessings of everyone we love", color: "#a0257a", dress: "" },
+    { name: "Mahila Sangeet", art: "sangeet", start: "2027-01-29T14:00:00+05:30", hours: 3, when: "Friday, 29 January · 2:00 PM",
       place: "At our home, with open doors and open hearts", mapsLink: "",
-      blurb: "Dholak, songs and dancing with the women we love", color: "#b8841f", icon: "assets/img/medallion-2.webp", dress: "" }
+      blurb: "Dholak, songs and dancing with the women we love", color: "#b8841f", dress: "" }
     // dress: optional colour theme, e.g. "Shades of green"
   ],
 
