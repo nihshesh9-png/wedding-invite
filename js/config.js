@@ -53,9 +53,9 @@ window.WEDDING = {
     { name: "Shubh Vivah", start: "2027-01-26T17:00:00+05:30", hours: 3, when: "Tuesday, 26 January · 5:00 PM",
       place: "Dreamland Banquet, Baghpat", venue: true,
       blurb: "The pheras, the vows and the blessings of everyone we love", color: "#a0257a", icon: "assets/img/medallion-1.webp", dress: "" },
-    { name: "Reception", start: "2027-01-26T20:00:00+05:30", hours: 3, when: "Tuesday, 26 January · 8:00 PM",
-      place: "Dreamland Banquet, Baghpat", venue: true,
-      blurb: "Dinner, music and dancing into the night", color: "#b8841f", icon: "assets/img/medallion-2.webp", dress: "" }
+    { name: "Mahila Sangeet", start: "2027-01-29T14:00:00+05:30", hours: 3, when: "Friday, 29 January · 2:00 PM",
+      place: "At our home, with open doors and open hearts", mapsLink: "",
+      blurb: "Dholak, songs and dancing with the women we love", color: "#b8841f", icon: "assets/img/medallion-2.webp", dress: "" }
     // dress: optional colour theme, e.g. "Shades of green"
   ],
 
