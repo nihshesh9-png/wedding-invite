@@ -59,8 +59,7 @@ window.WEDDING = {
   venue: {
     name: "Dreamland Banquet",
     address: "Delhi–Baghpat Road, beside NBCC Town, opposite Pillar No. 169, Khekra, Baghpat, Uttar Pradesh 250101",
-    mapsLink: "https://www.google.com/maps/search/?api=1&query=Dreamland+Banquet+Khekra+Baghpat&query_place_id=ChIJuyoNDmJVDDkRFb5th_iGTmE",
-    qr: "assets/venue-qr.svg" // scans to the same map link
+    mapsLink: "https://www.google.com/maps/search/?api=1&query=Dreamland+Banquet+Khekra+Baghpat&query_place_id=ChIJuyoNDmJVDDkRFb5th_iGTmE"
   },
 
   // ---- RSVP ------------------------------------------------

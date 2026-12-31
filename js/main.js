@@ -231,7 +231,6 @@
   $("cityName").textContent = C.city || "";
   $("venueName").textContent = C.venue.name; $("venueAddr").textContent = C.venue.address;
   $("mapBtn").href = C.venue.mapsLink;
-  if (C.venue.qr) { $("qrImg").src = C.venue.qr; $("qrBox").hidden = false; }
 
   // ---- RSVP: prepares a WhatsApp reply ----
   const r = C.rsvp || {};

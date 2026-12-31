@@ -191,8 +191,6 @@ h2 em { font-size: 1.3em; }
 @keyframes drop { from { transform: translate(-50%, -400%); opacity: 0; } to { transform: translate(-50%, -100%); opacity: 1; } }
 .vname { font: 400 clamp(46px, 13vw, 58px)/1.1 var(--script); color: var(--plum); margin: 18px 0 6px; position: relative; z-index: 2; }
 .addr { margin: 0 auto; max-width: 30ch; position: relative; z-index: 2; }
-.qr { margin: 22px auto 40px; width: 170px; background: #fff; padding: 10px 10px 6px; border-radius: 14px; border: 1px solid #e3cfe9; position: relative; z-index: 2; }
-.qr figcaption { font-size: 14px; color: var(--soft); }
 #venue .btn { position: relative; z-index: 2; }
 
 /* reply */
