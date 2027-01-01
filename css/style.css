@@ -443,3 +443,9 @@ footer { padding: 26px 22px 110px; }
 .fnote { max-width: 340px; margin: 0 auto; font: italic 500 19px var(--serif); }
 .fnote p { margin: 6px 0; }
 .fnote .sg { font: 400 36px var(--script); color: #9a2a78; }
+
+/* both names in one lettering, with a clear capital N */
+:root { --names: "Dancing Script", cursive; }
+.cnames .n1, .cnames .n2 { font: 400 min(clamp(44px, 13vw, 62px), 8.5vh)/1 var(--names); color: #9a2a78; }
+.names, .fams h3, .mono, .seal { font-family: var(--names); }
+.mono { white-space: nowrap; }
