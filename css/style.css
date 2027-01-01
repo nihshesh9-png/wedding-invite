@@ -339,6 +339,8 @@ figure.unveiled .veil { transform: translateY(-112%); }
 .banner { position: relative; margin: -2px auto 18px; width: 92%; height: 48px; display: grid; place-items: center; color: #fff;
   background: linear-gradient(180deg, #b23a8c, #8a1a68); clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
   font: 400 28px var(--script); }
+.banner span::after { content: "|"; font-family: var(--serif); margin-left: 2px; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
 .preview { background: #f8eef7; border-radius: 14px; padding: 12px 14px; margin: 4px 0 4px; font-size: 16px; }
 .preview b { display: block; font-size: 13px; color: var(--mag); letter-spacing: .04em; }
 .preview p { margin: 4px 0 0; white-space: pre-line; }
