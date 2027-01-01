@@ -35,7 +35,7 @@ window.WEDDING = {
 
   // ---- Little moments ----------------------------------------
   gallery: [
-    { src: "assets/img/e1.jpg" },
+    { src: "assets/img/e7.jpg" },
     { src: "assets/img/e2.jpg" },
     { src: "assets/img/e5.jpg" },
     { src: "assets/img/e6.jpg" },
