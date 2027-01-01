@@ -347,6 +347,8 @@
       if (!name) { $("accWarn").hidden = false; $("aName").focus(); return; }
       const url = `https://wa.me/${wa}?text=${encodeURIComponent(`Namaste! ${name} accepts the invitation to the wedding of ${names} on ${C.dateText}.`)}`;
       $("accWa").href = url; $("accName").hidden = true;
+      // keep the name even if they never press Send (keepalive: finishes while WhatsApp opens)
+      fetch("api/accept", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) }).catch(() => {});
       window.open(url, "_blank", "noopener");
     }
     acc.hidden = true; $("acceptDone").hidden = false; card.classList.add("accepted");

@@ -455,3 +455,4 @@ footer { padding: 26px 22px 110px; }
 .acc-name input { box-sizing: border-box; width: 100%; font: 500 17px var(--serif); text-align: center; padding: 12px 14px; border: 1px solid var(--gold); border-radius: 999px; background: #fff; color: var(--ink); }
 .acc-done .small { margin: 6px 0; font-size: 16px; color: var(--plum); }
 .acc-done a.btn { margin-top: 2px; }
+.acc-name .small { margin: 6px 0 0; font-size: 14px; }
