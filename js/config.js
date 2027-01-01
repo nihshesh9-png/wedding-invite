@@ -67,7 +67,7 @@ window.WEDDING = {
 
   // ---- RSVP ------------------------------------------------
   rsvp: {
-    deadlineText: "Kindly reply by 10 January 2027"
+    deadlineText: "Kindly reply by 20 January 2027"
   },
   contacts: [
     { name: "RSVP", phone: "+91 73552 78231" },
