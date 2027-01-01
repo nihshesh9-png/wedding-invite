@@ -102,6 +102,10 @@
     <p class="cap rv">Tap a photo to unveil it, tap again to see it bigger</p>
   </section>
 
+  <section class="sec" id="note">
+    <div class="fnote rv"><p>Come, make this auspicious day brighter with your blessings.</p><p class="sg">Dixit Family</p></div>
+  </section>
+
   <section class="sec" id="venue">
     <img class="fl fl-bl small" src="assets/img/flowers-bottom.webp" alt="">
     <img class="fl fl-br small" src="assets/img/flowers-bottom.webp" alt="">
@@ -114,23 +118,42 @@
 
   <section class="reply" id="rsvp">
     <div class="band">
-      <h2 class="rv">Your <em>reply</em></h2>
-      <p class="rv" id="deadline"></p>
+      <h2 class="rv">Blessings &amp; <em>wishes</em></h2>
+      <p class="rv">Leave a few loving words for the couple</p>
     </div>
     <div class="rcard rv">
       <div class="banner" aria-hidden="true"><span id="dearText">Dear guest</span></div>
-      <label>Your name<input id="rName" autocomplete="name" placeholder="e.g. Dixit family"></label>
-      <div class="choice" role="radiogroup" aria-label="Will you attend?">
-        <label><input type="radio" name="rGo" id="rYes" value="yes" checked><span>Joyfully attending</span></label>
-        <label><input type="radio" name="rGo" id="rNo" value="no"><span>Sending blessings from afar</span></label>
+      <label>Your name<input id="rName" autocomplete="name" maxlength="40" placeholder="e.g. Dixit Family"></label>
+      <label>Your blessing for the couple<textarea id="rNote" rows="3" maxlength="280"></textarea></label>
+      <input id="rTrap" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn solid" id="rPost" type="button">Post my blessing</button>
+      <p class="small" id="postMsg" role="status" hidden></p>
+      <div class="wishbox" id="wishbox" hidden>
+        <h3>Wedding Wishes</h3>
+        <p class="wcount" id="wcount"></p>
+        <div class="carousel">
+          <button class="warrow prev" id="wPrev" type="button" aria-label="Previous wish">‹</button>
+          <div class="wall" id="wall"></div>
+          <button class="warrow next" id="wNext" type="button" aria-label="Next wish">›</button>
+        </div>
+        <button class="wall-all" id="wAll" type="button"></button>
       </div>
-      <label id="rCountWrap">How many of you?<input id="rCount" type="number" min="1" max="20" value="2" inputmode="numeric"></label>
-      <label>A note for the couple (optional)<textarea id="rNote" rows="2"></textarea></label>
-      <div class="preview"><b>Your reply</b><p id="preview"></p></div>
-      <a class="btn solid" id="rSend" target="_blank" rel="noopener">Send on WhatsApp</a>
-      <p class="small">This opens WhatsApp with your reply ready to send.</p>
-      <div class="contacts" id="contacts"></div>
     </div>
+
+    <div class="accept rv" id="acceptCard">
+      <p class="acc-orn" aria-hidden="true">✧ <b>♡</b> ✧</p>
+      <h3>Your Presence is Our Present</h3>
+      <p class="acc-ask">Please confirm your presence to make our day complete</p>
+      <button class="acc-btn" id="acceptBtn" type="button"><span aria-hidden="true">♡</span> Accept Invitation <span aria-hidden="true">✧</span></button>
+      <div class="acc-done" id="acceptDone" role="status" hidden>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><path d="M25 41.5 35.5 52 56 30"/></svg>
+        <b>Invitation accepted!</b>
+        <span>We can't wait to celebrate with you</span>
+      </div>
+      <p class="small" id="deadline"></p>
+      <p class="acc-quote">“A wedding is a celebration of love, and we want to celebrate with you”</p>
+    </div>
+    <div class="contacts solo" id="contacts"></div>
   </section>
 
   <footer>

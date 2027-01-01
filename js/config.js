@@ -16,7 +16,7 @@ window.WEDDING = {
   // Main day (venue local time, with India's offset)
   date: "2027-01-26T17:00:00+05:30",
   dateText: "Tuesday, 26 January 2027",
-  city: "Baghpat",
+  city: "Khekra (Baghpat)",
 
   // Background music (file in assets/); starts softly after the guest taps to open, loops
   music: "assets/background-music.mp3",
@@ -30,7 +30,7 @@ window.WEDDING = {
   letter: "With the blessings of our families, we would love for you to be with us as we tie the knot and begin our forever, together.",
   families: [
     { partner: "Nihshesh", label: "Groom's family", names: ["Awadhesh & Gaytri Dixit", "Naresh & Saroj Dixit", "Rishi Dixit", "Tisha & Driti"] },
-    { partner: "Khyati", label: "Bride's family", names: ["Ravikant & Anju Sharma", "Ujjwal Vats & Sonia Sharma", "Siddhi"] }
+    { partner: "Khyati", label: "Bride's family", names: ["Ravikant & Anju Sharma", "Ujjwal\u00a0Vats\u00a0& Sonia\u00a0Sharma", "Siddhi Vats"] }
   ],
 
   // ---- Little moments ----------------------------------------
@@ -67,7 +67,6 @@ window.WEDDING = {
 
   // ---- RSVP ------------------------------------------------
   rsvp: {
-    whatsapp: "917355278231",
     deadlineText: "Kindly reply by 10 January 2027"
   },
   contacts: [

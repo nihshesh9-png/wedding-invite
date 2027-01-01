@@ -148,7 +148,7 @@
     return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
       `&text=${encodeURIComponent(title)}&dates=${f(st)}/${f(en)}&location=${encodeURIComponent(where || "")}`;
   };
-  const venueFull = `${C.venue.name}, ${C.venue.address}`;
+  const venueFull = [C.venue.name, C.venue.address].filter(Boolean).join(", ");
   $("calBtn").href = gcal(`Wedding of ${names}`, C.date, 6, venueFull);
 
   // ---- celebrations ----
@@ -161,16 +161,16 @@
   };
   (C.events || []).forEach(e => {
     const a = document.createElement("article"); a.className = "ev rv";
-    const art = ART[e.art];
-    const wrap = document.createElement("div");
-    if (art) {
-      wrap.className = `scene s-${e.art}`; wrap.setAttribute("role", "button"); wrap.tabIndex = 0;
+    const scenes = [].concat(e.art || []).filter(n => ART[n]).map(n => {
+      const art = ART[n], wrap = document.createElement("div");
+      wrap.className = `scene s-${n}`; wrap.setAttribute("role", "button"); wrap.tabIndex = 0;
       wrap.setAttribute("aria-label", `${e.name}: tap to celebrate`);
       const stage = document.createElement("div"); stage.className = "stage"; stage.style.aspectRatio = art.ratio;
-      art.layers.forEach(l => { const im = document.createElement("img"); im.src = `assets/img/ev-${e.art}-${l}.webp`; im.alt = ""; im.className = `l-${l}`; stage.appendChild(im); });
+      art.layers.forEach(l => { const im = document.createElement("img"); im.src = `assets/img/ev-${n}-${l}.webp`; im.alt = ""; im.className = `l-${l}`; stage.appendChild(im); });
       art.bits.forEach((ch, i) => { const s = document.createElement("span"); s.className = "bit"; s.textContent = ch; s.style.setProperty("--i", i); s.style.setProperty("--x", `${(i * 37 + 11) % 100}`); stage.appendChild(s); });
       wrap.appendChild(stage);
-    }
+      return wrap;
+    });
     const tip = document.createElement("p"); tip.className = "scene-tip"; tip.textContent = "Tap to celebrate";
     const txt = document.createElement("div"); txt.className = "txt";
     const h = document.createElement("h3"); h.textContent = e.name; h.style.color = e.color || "";
@@ -179,26 +179,50 @@
     const pl = document.createElement("p"); pl.className = "pl" + (tbc ? " tbc" : ""); pl.textContent = tbc ? (e.place || "Venue to be confirmed") : e.place;
     const bl = document.createElement("p"); bl.className = "bl"; bl.textContent = e.blurb || "";
     txt.append(h, w, pl, bl);
+    if (e.programme) {
+      const ul = document.createElement("ul"); ul.className = "prog";
+      const ICONS = {
+        tel: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+        haldi: '<path d="M4 12h16c0 5-4 8-8 8s-8-3-8-8z"/><path d="M13 12l5-8"/>',
+        chaak: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/><path d="M12 4v5.500M12 14.500V20M4 12h5.500M14.500 12H20"/>',
+        sangeet: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+        bhaat: '<path d="M4 10h16v10H4z"/><path d="M3 7h18v3H3zM12 7v13"/><path d="M12 7c-5 0-5-5 0 0 5-5 5 0 0 0"/>',
+        baraat: '<path d="M5 19c0-7 3-12 7-14 4 2 7 7 7 14"/><path d="M3 19h18"/><path d="M12 5V2"/><circle cx="12" cy="13" r="2"/>',
+        dinner: '<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M17 21V3c-2.500 1.500-3.500 5-3.500 9H17"/>',
+        doli: '<path d="M2 5h20"/><path d="M6 5v3M18 5v3"/><path d="M5 19v-6c2-6 12-6 14 0v6z"/><path d="M10 19v-4a2 2 0 0 1 4 0v4"/>'
+      };
+      e.programme.forEach(([icon, title, note]) => {
+        const li = document.createElement("li"), i = document.createElement("i"), d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+        i.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon] || ""}</svg>`; b.textContent = title; s.textContent = note; d.append(b, s); li.append(i, d); ul.appendChild(li);
+      });
+      txt.insertBefore(ul, pl);
+    }
     if (e.dress) { const dr = document.createElement("span"); dr.className = "dr"; dr.textContent = `Colour theme: ${e.dress}`; txt.appendChild(dr); }
     const acts = document.createElement("div"); acts.className = "acts";
     const link = e.mapsLink || (e.venue ? C.venue.mapsLink : "");
     if (link && !tbc) { const l = document.createElement("a"); l.className = "btn"; l.href = link; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Directions"; acts.appendChild(l); }
     const g = gcal(`${e.name} · ${names}`, e.start, e.hours, tbc ? "" : (e.venue ? venueFull : e.place));
     if (g) { const l = document.createElement("a"); l.className = "btn"; l.href = g; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Add to calendar"; acts.appendChild(l); }
-    txt.appendChild(acts);
-    if (art) a.append(wrap, tip, txt); else a.append(txt);
+    if (!e.noButtons) txt.appendChild(acts);
+    if (scenes.length > 1) { const pair = document.createElement("div"); pair.className = "pair"; pair.append(...scenes); a.append(pair); }
+    else a.append(...scenes);
+    if (scenes.length) a.append(tip);
+    a.append(txt);
     $("evList").appendChild(a);
     const show = () => a.classList.add("shown");
-    if (reduce || !art) { show(); return; }
-    // moves only while on screen
-    new IntersectionObserver(es => { wrap.classList.toggle("live", es[0].isIntersecting); if (es[0].isIntersecting) setTimeout(show, 500); }, { threshold: .25 }).observe(wrap);
-    let timer;
-    const party = () => {
-      clearTimeout(timer); wrap.classList.add("party"); timer = setTimeout(() => wrap.classList.remove("party"), 2600);
-      burst(wrap, wrap.clientWidth / 2, wrap.clientHeight / 2, 14, ["#f7e2a6", "#f3b6d3", "#f6a623", e.color || "#a0257a"]);
-    };
-    wrap.addEventListener("click", party);
-    wrap.addEventListener("keydown", ev => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), party()));
+    if (reduce || !scenes.length) show();
+    if (reduce) return;
+    scenes.forEach(wrap => {
+      // moves only while on screen
+      new IntersectionObserver(es => { wrap.classList.toggle("live", es[0].isIntersecting); if (es[0].isIntersecting) setTimeout(show, 500); }, { threshold: .25 }).observe(wrap);
+      let timer;
+      const party = () => {
+        clearTimeout(timer); wrap.classList.add("party"); timer = setTimeout(() => wrap.classList.remove("party"), 2600);
+        burst(wrap, wrap.clientWidth / 2, wrap.clientHeight / 2, 14, ["#f7e2a6", "#f3b6d3", "#f6a623", e.color || "#a0257a"]);
+      };
+      wrap.addEventListener("click", party);
+      wrap.addEventListener("keydown", ev => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), party()));
+    });
   });
 
   // ---- little moments + lightbox ----
@@ -238,29 +262,94 @@
   $("venueName").textContent = C.venue.name; $("venueAddr").textContent = C.venue.address;
   $("mapBtn").href = C.venue.mapsLink;
 
-  // ---- RSVP: prepares a WhatsApp reply ----
-  const r = C.rsvp || {};
-  $("deadline").textContent = r.deadlineText || "";
+  // ---- contacts ----
+  $("deadline").textContent = (C.rsvp || {}).deadlineText || "";
   (C.contacts || []).filter(c => c && c.phone).forEach(c => {
     const a = document.createElement("a"); a.href = `tel:${c.phone.replace(/[^\d+]/g, "")}`;
     a.textContent = c.phone;
     const s = document.createElement("small"); s.textContent = c.name ? `${c.name} · tap to call` : "Tap to call"; a.appendChild(s);
     $("contacts").appendChild(a);
   });
-  const send = $("rSend");
-  const build = () => {
-    const nm = $("rName").value.trim() || "A guest", yes = $("rYes").checked, n = Math.max(1, +$("rCount").value || 1);
-    $("rCountWrap").hidden = !yes;
-    let t = yes ? `Namaste! ${nm} will be there for the wedding of ${names} on ${C.dateText}. We are ${n} ${n === 1 ? "person" : "people"}.`
-                : `Namaste! ${nm} won't be able to make it to the wedding of ${names}, but sends warm blessings.`;
-    if ($("rNote").value.trim()) t += `\n\n${$("rNote").value.trim()}`;
-    send.href = `https://wa.me/${r.whatsapp}?text=${encodeURIComponent(t)}`;
-    $("preview").textContent = t;
-    const typed = $("rName").value.trim();
-    $("dearText").textContent = typed ? `Dear ${typed}` : "Dear guest";
+  // ---- blessings wall: wishes everyone with the link can read ----
+  const post = $("rPost"), msg = $("postMsg");
+  let live = false; // true once the server answers (not in a preview)
+  let total = 0;
+  const liked = new Set(JSON.parse(localStorage.getItem("likedWishes") || "[]"));
+  const ago = iso => {
+    const s = (Date.now() - new Date(iso || Date.now())) / 1000;
+    for (const [unit, size] of [["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]])
+      if (s >= size) { const n = Math.floor(s / size); return `${n} ${unit}${n > 1 ? "s" : ""} ago`; }
+    return "just now";
   };
-  if (r.whatsapp) { document.querySelector(".rcard").addEventListener("input", build); document.querySelector(".rcard").addEventListener("change", build); build(); }
-  else { send.remove(); }
+  const refresh = () => {
+    $("wishbox").hidden = !total;
+    $("wcount").textContent = `♡ ${total} beautiful ${total === 1 ? "wish" : "wishes"} shared ♡`;
+    const all = $("wishbox").classList.contains("all");
+    $("wAll").textContent = all ? "Show as a slider" : `View all ${total} ${total === 1 ? "wish" : "wishes"} ♡`;
+  };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const addWish = (w, first) => {
+    const card = el("figure", "wish"), av = el("i", "av", Array.from(w.name)[0].toUpperCase()), like = el("button", "like");
+    av.setAttribute("aria-hidden", "true");
+    let likes = w.likes || 0;
+    const paint = () => { const on = liked.has(w.id); like.textContent = `${on ? "♥" : "♡"} ${likes}`; like.setAttribute("aria-pressed", on); };
+    like.type = "button"; like.setAttribute("aria-label", `Like the wish from ${w.name}`); paint();
+    like.onclick = () => {
+      if (liked.has(w.id)) return;
+      liked.add(w.id); likes++; paint();
+      if (!live || !w.id) return;
+      localStorage.setItem("likedWishes", JSON.stringify([...liked]));
+      fetch("api/wishes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ like: w.id }) }).catch(() => {});
+    };
+    card.append(av, el("figcaption", "", w.name), el("time", "", `◷ ${ago(w.at)}`), el("blockquote", "", w.wish), like);
+    $("wall")[first ? "prepend" : "append"](card);
+    if (first) { total++; refresh(); $("wall").scrollTo({ left: 0, top: 0, behavior: "smooth" }); }
+  };
+  const slide = dir => $("wall").scrollBy({ left: dir * ($("wall").firstElementChild?.offsetWidth + 12 || 260), behavior: "smooth" });
+  $("wPrev").onclick = () => slide(-1); $("wNext").onclick = () => slide(1);
+  $("wAll").onclick = () => { $("wishbox").classList.toggle("all"); refresh(); };
+  const say = t => { msg.textContent = t; msg.hidden = false; };
+  $("rName").addEventListener("input", () => { const typed = $("rName").value.trim(); $("dearText").textContent = typed ? `Dear ${typed}` : "Dear guest"; });
+  const ready = fetch("api/wishes").then(res => res.ok ? res.json() : Promise.reject()).then(d => {
+    live = true; (d.wishes || []).forEach(w => addWish(w)); total = d.total || 0; refresh();
+  }).catch(() => {});
+  post.addEventListener("click", async () => {
+    const name = $("rName").value.trim(), wish = $("rNote").value.trim();
+    if (!name || !wish) return say("Please add your name and your blessing.");
+    post.disabled = true; say("Posting…");
+    try {
+      await ready;
+      if (!live) {
+        addWish({ name, wish }, true); $("rNote").value = "";
+        say("Preview only: this wish is not saved. Others will see wishes once the site is live.");
+      } else {
+        const res = await fetch("api/wishes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, wish, website: $("rTrap").value }) });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error);
+        if (d.entry) addWish(d.entry, true);
+        $("rNote").value = "";
+        say("Thank you! Your blessing is now on this page for everyone to see.");
+      }
+    } catch (err) { say(err.message || "Could not save your wish. Please try again."); }
+    post.disabled = false;
+  });
+
+  // ---- accept the invitation ----
+  const acc = $("acceptBtn");
+  acc.addEventListener("click", () => {
+    const card = $("acceptCard");
+    acc.hidden = true; $("acceptDone").hidden = false; card.classList.add("accepted");
+    if (reduce) return;
+    for (let i = 0; i < 70; i++) { // petal shower
+      const p = document.createElement("i"); p.className = "shower";
+      p.style.cssText = `left:${Math.random() * 100}vw;animation-delay:${Math.random() * 1.6}s;background:${["#f28c18", "#f5b700", "#e46a93", "#c56bb4"][i % 4]}`;
+      document.body.appendChild(p); setTimeout(() => p.remove(), 5200);
+    }
+    const colors = ["#f3b6d3", "#e9c4e6", "#a0257a", "#f1d38a"];
+    const at = () => burst(card, card.clientWidth / 2, card.clientHeight * .55, 26, colors);
+    at(); setTimeout(at, 450);
+    for (let i = 0; i < 3; i++) setTimeout(() => burst(card, card.clientWidth * (.2 + i * .3), card.clientHeight * .5, 4, colors, "♥"), 200 + i * 250);
+  });
 
   // ---- butterflies ----
   if (!reduce) [["hero", "8%", "38%", 0], ["events", "70%", "6%", -5], ["gallery", "10%", "4%", -9], ["venue", "62%", "12%", -3]].forEach(([id, x, y, d]) => {

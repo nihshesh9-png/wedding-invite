@@ -365,3 +365,81 @@ figure.unveiled .veil { transform: translateY(-112%); }
   figure .veil { display: none; }
   .bfly { display: none; }
 }
+
+/* ---------- blessings wall ---------- */
+.wishbox { margin: 22px -14px 4px; text-align: center; }
+.wishbox[hidden] { display: none; }
+.wishbox h3 { margin: 0; font: 600 26px var(--serif); color: var(--plum); }
+.wishbox h3::after { content: ""; display: block; width: 62px; height: 3px; margin: 6px auto 8px; border-radius: 3px; background: var(--gold); }
+.wcount { margin: 0; font: 600 15px var(--serif); color: var(--mag); }
+.carousel { position: relative; }
+.wall { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 16px 13%; }
+.wall::-webkit-scrollbar { display: none; }
+.wish { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 22px 18px 14px; overflow-wrap: anywhere;
+  background: linear-gradient(170deg, #fffcf8, #fbeef7); border: 2px solid var(--gold); outline: 1px solid #c49e5266; outline-offset: -8px; border-radius: 20px;
+  box-shadow: 0 8px 18px #6b2a7022; animation: wishin .6s ease-out both; }
+.wish .av { position: relative; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font: 700 26px var(--serif); font-style: normal;
+  color: var(--mag); background: #f8e3f1; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--gold); }
+.wish .av::after { content: "♥"; position: absolute; right: -4px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; font: 14px/22px serif; }
+.wish figcaption { margin-top: 12px; font: 700 21px var(--serif); color: var(--plum); }
+.wish time { font: 500 14px var(--serif); color: var(--soft); }
+.wish blockquote { flex: 1; width: 100%; margin: 12px 0; padding: 14px 4px; border-top: 1px solid #c49e5266; font: italic 500 18px/1.5 var(--serif); color: var(--plum); }
+.wish .like { align-self: flex-start; min-width: 56px; min-height: 36px; border: 0; background: none; cursor: pointer; font: 600 17px var(--serif); color: var(--mag); }
+.warrow { position: absolute; top: 50%; z-index: 2; width: 38px; height: 38px; margin-top: -19px; border: 0; border-radius: 50%; cursor: pointer; font: 26px/1 serif; color: #fff;
+  background: var(--mag); box-shadow: 0 4px 10px #8a1a6855; }
+.warrow.prev { left: 2px; } .warrow.next { right: 2px; }
+.wall-all { margin-top: 2px; padding: 10px 20px; border: 1px solid var(--gold); border-radius: 999px; background: var(--paper); cursor: pointer; font: 600 16px var(--serif); color: var(--mag); }
+.wishbox.all .wall { flex-direction: column; max-height: 460px; overflow-y: auto; scroll-snap-type: none; padding: 16px 20px; }
+.wishbox.all .wish { flex: none; }
+.wishbox.all .warrow { display: none; }
+@keyframes wishin { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .wish { animation: none; } }
+.trap { position: absolute; left: -9999px; }
+#rPost { width: 100%; margin-bottom: 10px; cursor: pointer; }
+.wall:empty { display: none; }
+
+/* ---------- accept the invitation ---------- */
+.accept { position: relative; max-width: 352px; margin: 22px auto 0; padding: 22px 22px 20px; text-align: center; background: var(--paper);
+  border: 2px solid var(--gold); outline: 1px solid #c49e5288; outline-offset: -9px; border-radius: 6px; box-shadow: 0 14px 30px #6b2a7022; }
+.acc-orn { margin: 0; color: var(--gold); font-size: 20px; letter-spacing: 10px; } .acc-orn b { font-size: 30px; font-weight: 400; }
+.accept h3 { margin: 4px 0 10px; font: 400 27px/1.3 var(--script); color: var(--plum); }
+.acc-ask { margin: 0 0 18px; font: 500 18px/1.5 var(--serif); color: var(--soft); }
+.acc-btn { width: 100%; min-height: 56px; border: 0; border-radius: 999px; cursor: pointer; font: 700 19px var(--serif); color: #fff;
+  background: var(--mag); box-shadow: 0 8px 18px #8a1a6844; animation: accglow 2.4s ease-in-out infinite; }
+.acc-btn span { margin: 0 8px; }
+.acc-btn[hidden], .acc-done[hidden] { display: none; }
+@keyframes accglow { 50% { transform: scale(1.03); box-shadow: 0 10px 26px #8a1a6877; } }
+.acc-done { display: grid; justify-items: center; gap: 6px; animation: accpop .6s cubic-bezier(.3,1.6,.5,1) both; }
+.acc-done svg { width: 80px; height: 80px; fill: none; stroke: var(--mag); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.acc-done circle { stroke-dasharray: 220; animation: accdraw .8s ease-out both; }
+.acc-done path { stroke-dasharray: 48; animation: accdraw .5s .7s ease-out both; }
+.acc-done b { font: 400 34px var(--script); color: var(--plum); } .acc-done span { font: 600 17px var(--serif); color: var(--soft); }
+@keyframes accdraw { from { stroke-dashoffset: 220; opacity: 0; } 1% { opacity: 1; } }
+.acc-done path { animation-name: acctick; } @keyframes acctick { from { stroke-dashoffset: 48; opacity: 0; } 1% { opacity: 1; } }
+@keyframes accpop { from { transform: scale(.6); opacity: 0; } }
+.accept.accepted { animation: accbounce .6s ease-out; }
+@keyframes accbounce { 40% { scale: 1.04; } }
+.acc-quote { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid #c49e5244; font: 400 21px/1.4 var(--script); color: var(--plum); }
+.contacts.solo { max-width: 352px; margin: 18px auto 0; }
+@media (prefers-reduced-motion: reduce) { .acc-btn, .acc-done, .acc-done * , .accept.accepted { animation: none; } }
+
+/* family columns: keep every name clear of the divider */
+.fams { grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 0; margin-left: -10px; margin-right: -10px; }
+.fams > div { padding: 0 6px; }
+.fams p { font-size: min(13.5px, 3.2vw); white-space: normal; text-wrap: balance; }
+.fams h3 { font-size: min(36px, 9.2vw); }
+
+.shower { position: fixed; top: -20px; z-index: 99; width: 12px; height: 10px; border-radius: 60% 10% 60% 10%; pointer-events: none; animation: shower 3.4s linear both; }
+@keyframes shower { to { transform: translate(40px, 110vh) rotate(540deg); } }
+
+/* compact, even spacing */
+.hero { min-height: 0; padding-top: 112px; padding-bottom: 14px; }
+.sec { padding: 34px 22px; }
+.ev { padding: 6px 0 24px; }
+.ev + .ev { padding-top: 22px; }
+.reply { padding-bottom: 12px; }
+footer { padding: 26px 22px 110px; }
+#note { padding: 6px 22px 14px; }
+.fnote { max-width: 340px; margin: 0 auto; font: italic 500 19px var(--serif); }
+.fnote p { margin: 6px 0; }
+.fnote .sg { font: 400 36px var(--script); color: #9a2a78; }
