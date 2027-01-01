@@ -44,7 +44,7 @@ window.WEDDING = {
   // ---- Events ----------------------------------------------
   // place: "" or placeholder:true shows "Venue to be confirmed"
   events: [
-    { name: "Haldi", art: "haldi", start: "2027-01-24T10:00:00+05:30", hours: 3, when: "Sunday, 24 January · 10:00 AM",
+    { name: "Haldi", art: "haldi", start: "2027-01-24T14:00:00+05:30", hours: 3, when: "Sunday, 24 January · 2:00 PM",
       place: "At our home, with open doors and open hearts", mapsLink: "",
       blurb: "Turmeric, laughter and blessings from those closest to us", color: "#b97700", dress: "" },
     { name: "Mehendi", art: "mehendi", start: "2027-01-24T16:00:00+05:30", hours: 3, when: "Sunday, 24 January · 4:00 PM",
