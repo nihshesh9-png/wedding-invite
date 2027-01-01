@@ -144,11 +144,17 @@
       <p class="acc-orn" aria-hidden="true">✧ <b>♡</b> ✧</p>
       <h3>Your Presence is Our Present</h3>
       <p class="acc-ask">Please confirm your presence to make our day complete</p>
+      <div class="acc-name" id="accName">
+        <input id="aName" autocomplete="name" maxlength="40" placeholder="Your name, e.g. Sharma Family" aria-label="Your name">
+        <p class="small" id="accWarn" role="alert" hidden>Please type your name first.</p>
+      </div>
       <button class="acc-btn" id="acceptBtn" type="button"><span aria-hidden="true">♡</span> Accept Invitation <span aria-hidden="true">✧</span></button>
       <div class="acc-done" id="acceptDone" role="status" hidden>
         <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><path d="M25 41.5 35.5 52 56 30"/></svg>
         <b>Invitation accepted!</b>
         <span>We can't wait to celebrate with you</span>
+        <p class="small" id="accHint">Now tap <strong>Send</strong> in WhatsApp to let us know.</p>
+        <a class="btn solid" id="accWa" target="_blank" rel="noopener">Send on WhatsApp</a>
       </div>
       <p class="small" id="deadline"></p>
       <p class="acc-quote">“A wedding is a celebration of love, and we want to celebrate with you”</p>

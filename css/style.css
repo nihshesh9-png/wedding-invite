@@ -449,3 +449,9 @@ footer { padding: 26px 22px 110px; }
 .cnames .n1, .cnames .n2 { font: 400 min(clamp(44px, 13vw, 62px), 8.5vh)/1 var(--names); color: #9a2a78; }
 .names, .fams h3, .mono, .seal { font-family: var(--names); }
 .mono { white-space: nowrap; }
+
+.acc-name { margin: 0 0 14px; }
+.acc-name[hidden] { display: none; }
+.acc-name input { box-sizing: border-box; width: 100%; font: 500 17px var(--serif); text-align: center; padding: 12px 14px; border: 1px solid var(--gold); border-radius: 999px; background: #fff; color: var(--ink); }
+.acc-done .small { margin: 6px 0; font-size: 16px; color: var(--plum); }
+.acc-done a.btn { margin-top: 2px; }

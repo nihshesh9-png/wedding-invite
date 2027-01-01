@@ -6,7 +6,7 @@ A static, no-build wedding invitation website. Share one link and anyone can ope
 1. Edit `js/config.js`. Names, date, invitation letter, families, events, venue, gallery and contacts all come from this one file.
 2. Photos live in `assets/img/` (`hero.jpg`, `e1.jpg`–`e5.jpg`). Replace them with your own or edit the `gallery` list in the config.
 3. Background music is `assets/background-music.mp3` (set `music` in the config). Guests start it by tapping the ribbon.
-4. Guests post blessings that everyone with the link can see (`api/wishes.js`). On Vercel, connect a private Blob store to the project, otherwise wishes cannot be saved. "Accept Invitation" is an animation only and notifies nobody.
+4. Guests post blessings that everyone with the link can see (`api/wishes.js`). On Vercel, connect a private Blob store to the project, otherwise wishes cannot be saved. "Accept Invitation" opens the guest's WhatsApp with a ready message to `rsvp.whatsapp`; you hear from them once they press Send.
 5. Personal greeting: add `#name` to a guest's link, e.g. `https://your-site.vercel.app/#sharma-family` shows "Dear Sharma Family".
 
 ## Preview locally

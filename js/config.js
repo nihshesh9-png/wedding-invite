@@ -67,6 +67,7 @@ window.WEDDING = {
 
   // ---- RSVP ------------------------------------------------
   rsvp: {
+    whatsapp: "917355278231", // accepted invitations are sent to this number
     deadlineText: "Kindly reply by 20 January 2027"
   },
   contacts: [
